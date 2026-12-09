@@ -1,0 +1,22 @@
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Build output
+**/target/
+**/build/
+
+# Logs
+**/logs/
+*.log
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db

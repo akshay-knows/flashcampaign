@@ -1,7 +1,10 @@
-
 package com.flashcampaign.catalog.campaign.dto.request;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,7 +15,8 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class UpdateCampaignRequest {
-    @NotNull(message = "Campaign version is required")
+
+    @NotNull(message = "Campaign version is required for optimistic locking")
     @PositiveOrZero(message = "Campaign version cannot be negative")
     private Long version;
 
@@ -33,13 +37,11 @@ public class UpdateCampaignRequest {
     @NotNull(message = "Campaign end date is required")
     private LocalDateTime endAt;
 
-    @NotNull(message = "Maximum entries is required")
-    @Positive(message = "Maximum entries must be greater than zero")
-    private Integer maxEntries;
+    @NotNull(message = "Offer ID is required")
+    @Positive(message = "Offer ID must be greater than zero")
+    private Long offerId;
 
-    @NotNull(message = "Maximum entries per customer is required")
-    @Positive(message = "Maximum entries per customer must be greater than zero")
-    private Integer maxEntriesPerCustomer;
-
-
+    @NotNull(message = "Offer version number is required")
+    @Positive(message = "Offer version number must be greater than zero")
+    private Long offerVersionNumber;
 }

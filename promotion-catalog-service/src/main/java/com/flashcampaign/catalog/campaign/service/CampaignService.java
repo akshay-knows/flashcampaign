@@ -1,20 +1,17 @@
-
 package com.flashcampaign.catalog.campaign.service;
 
+import com.flashcampaign.catalog.campaign.dto.request.CampaignFilterRequest;
+import com.flashcampaign.catalog.campaign.dto.request.CloneCampaignRequest;
 import com.flashcampaign.catalog.campaign.dto.request.CreateCampaignRequest;
 import com.flashcampaign.catalog.campaign.dto.request.UpdateCampaignRequest;
-import com.flashcampaign.catalog.campaign.dto.request.CloneCampaignRequest;
-import com.flashcampaign.catalog.campaign.dto.request.CampaignFilterRequest;
-
+import com.flashcampaign.catalog.campaign.dto.response.CampaignPromotionDetailsResponse;
 import com.flashcampaign.catalog.campaign.dto.response.CampaignResponse;
-import com.flashcampaign.catalog.campaign.dto.response.CampaignSubmissionRulesResponse;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface CampaignService {
 
-    // Admin APIs
+    // Admin operations
 
     CampaignResponse createCampaign(CreateCampaignRequest request);
 
@@ -39,16 +36,13 @@ public interface CampaignService {
             CloneCampaignRequest request
     );
 
-
-    // Customer APIs
+    // Customer-facing operations
 
     Page<CampaignResponse> getActiveCampaigns(Pageable pageable);
 
     CampaignResponse getPublicCampaign(String campaignCode);
 
+    // Internal operation used by the Redemption Service
 
-    // Internal API
-
-    CampaignSubmissionRulesResponse getSubmissionRules(Long campaignId);
-
+    CampaignPromotionDetailsResponse getPromotionDetailsByPromoCode(String promoCode);
 }

@@ -1,11 +1,16 @@
 package com.flashcampaign.catalog.campaign.dto.request;
 
-import jakarta.validation.constraints.*;
-import lombok.Data;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
 public class CreateCampaignRequest {
 
     @NotBlank(message = "Campaign code is required")
@@ -23,17 +28,17 @@ public class CreateCampaignRequest {
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     private String description;
 
-    @NotNull(message = "Start date is required")
+    @NotNull(message = "Campaign start date is required")
     private LocalDateTime startAt;
 
-    @NotNull(message = "End date is required")
+    @NotNull(message = "Campaign end date is required")
     private LocalDateTime endAt;
 
-    @NotNull(message = "Maximum entries is required")
-    @Positive(message = "Maximum entries must be greater than zero")
-    private Integer maxEntries;
+    @NotNull(message = "Offer ID is required")
+    @Positive(message = "Offer ID must be greater than zero")
+    private Long offerId;
 
-    @NotNull(message = "Maximum entries per customer is required")
-    @Positive(message = "Maximum entries per customer must be greater than zero")
-    private Integer maxEntriesPerCustomer;
+    @NotNull(message = "Offer version number is required")
+    @Positive(message = "Offer version number must be greater than zero")
+    private Long offerVersionNumber;
 }

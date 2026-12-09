@@ -1,16 +1,28 @@
-
 package com.flashcampaign.catalog.campaign.entity;
 
 import com.flashcampaign.catalog.campaign.enums.CampaignStatus;
-import jakarta.persistence.*;
-import lombok.*;
+import com.flashcampaign.catalog.common.entity.BaseEntity;
+import com.flashcampaign.catalog.offer.entity.OfferVersion;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Builder
-@AllArgsConstructor
-
 @Table(
         name = "campaigns",
         uniqueConstraints = {
@@ -32,6 +44,8 @@ import java.time.LocalDateTime;
 )
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 public class Campaign extends BaseEntity {
 
@@ -73,17 +87,12 @@ public class Campaign extends BaseEntity {
     )
     private LocalDateTime endAt;
 
-    @Column(
-            name = "max_entries",
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "offer_version_id",
             nullable = false
     )
-    private Integer maxEntries;
-
-    @Column(
-            name = "max_entries_per_customer",
-            nullable = false
-    )
-    private Integer maxEntriesPerCustomer;
+    private OfferVersion offerVersion;
 
     @Enumerated(EnumType.STRING)
     @Column(
@@ -93,6 +102,7 @@ public class Campaign extends BaseEntity {
     )
     @Builder.Default
     private CampaignStatus status = CampaignStatus.DRAFT;
+
     @Version
     @Column(name = "version", nullable = false)
     private Long version;

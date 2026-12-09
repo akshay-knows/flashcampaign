@@ -1,14 +1,17 @@
+package com.flashcampaign.catalog.common.entity;
 
-package com.flashcampaign.catalog.campaign.entity;
-
-import jakarta.persistence.*;
-import lombok.Getter;
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 
 @MappedSuperclass
-@Getter
 public abstract class BaseEntity {
 
     @Id
@@ -30,18 +33,27 @@ public abstract class BaseEntity {
     )
     private LocalDateTime updatedAt;
 
+    public Long getId() {
+        return id;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
     @PrePersist
     protected void onCreate() {
-
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     @PreUpdate
     protected void onUpdate() {
-
         this.updatedAt = LocalDateTime.now(ZoneOffset.UTC);
     }
 }
