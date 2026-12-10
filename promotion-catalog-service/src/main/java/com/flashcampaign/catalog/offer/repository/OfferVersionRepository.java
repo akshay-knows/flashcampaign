@@ -8,12 +8,14 @@ import java.util.Optional;
 
 public interface OfferVersionRepository extends JpaRepository<OfferVersion, Long> {
 
-    Optional<OfferVersion> findByOffer_IdAndVersionNumber(
+    List<OfferVersion> findAllByOfferIdOrderByVersionNumberDesc(Long offerId);
+
+    Optional<OfferVersion> findByOfferIdAndVersionNumber(
             Long offerId,
             Long versionNumber
     );
 
-    Optional<OfferVersion> findTopByOffer_IdOrderByVersionNumberDesc(Long offerId);
+    Optional<OfferVersion> findTopByOfferIdOrderByVersionNumberDesc(Long offerId);
 
-    List<OfferVersion> findAllByOffer_IdOrderByVersionNumberDesc(Long offerId);
+    boolean existsByOfferIdAndVersionNumber(Long offerId, Long versionNumber);
 }
