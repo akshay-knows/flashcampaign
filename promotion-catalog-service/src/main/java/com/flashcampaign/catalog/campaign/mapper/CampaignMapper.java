@@ -1,3 +1,4 @@
+
 package com.flashcampaign.catalog.campaign.mapper;
 
 import com.flashcampaign.catalog.campaign.dto.request.CreateCampaignRequest;
@@ -15,13 +16,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class CampaignMapper {
 
+    // ============================================================
+    // MAP CREATE REQUEST TO CAMPAIGN ENTITY
+    // ============================================================
+
     public Campaign toEntity(
             CreateCampaignRequest request,
-            OfferVersion offerVersion
-    ) {
+            OfferVersion offerVersion) {
+
         log.debug(
-                "Mapping CreateCampaignRequest to Campaign entity. CampaignCode: {}",
-                request.getCampaignCode()
+                "Mapping CreateCampaignRequest to Campaign entity. campaignCode={}, offerVersion={}",
+                request.getCampaignCode(),
+                offerVersion.getVersionNumber()
         );
 
         return Campaign.builder()
@@ -36,13 +42,19 @@ public class CampaignMapper {
                 .build();
     }
 
+    // ============================================================
+    // MAP CAMPAIGN ENTITY TO CAMPAIGN RESPONSE
+    // ============================================================
+
     public CampaignResponse toResponse(Campaign campaign) {
+
         OfferVersion offerVersion = campaign.getOfferVersion();
         Offer offer = offerVersion.getOffer();
 
         log.debug(
-                "Mapping Campaign entity to CampaignResponse. CampaignId: {}",
-                campaign.getId()
+                "Mapping Campaign entity to CampaignResponse. campaignId={}, campaignCode={}",
+                campaign.getId(),
+                campaign.getCampaignCode()
         );
 
         return CampaignResponse.builder()
@@ -55,6 +67,8 @@ public class CampaignMapper {
                 .endAt(campaign.getEndAt())
                 .status(campaign.getStatus())
                 .version(campaign.getVersion())
+
+                // Offer details
                 .offerId(offer.getId())
                 .offerCode(offer.getOfferCode())
                 .offerName(offer.getOfferName())
@@ -64,35 +78,79 @@ public class CampaignMapper {
                 .currency(offerVersion.getCurrency())
                 .minimumCartValue(offerVersion.getMinimumCartValue())
                 .maximumDiscountAmount(offerVersion.getMaximumDiscountAmount())
+
                 .createdAt(campaign.getCreatedAt())
                 .updatedAt(campaign.getUpdatedAt())
                 .build();
     }
 
-    public CampaignPromotionDetailsResponse toPromotionDetailsResponse(Campaign campaign) {
+    // ============================================================
+    // MAP CAMPAIGN TO PROMOTION DETAILS RESPONSE
+    // Used by Promotion Redemption Service
+    // ============================================================
+
+    public CampaignPromotionDetailsResponse toPromotionDetailsResponse(
+            Campaign campaign) {
+
         OfferVersion offerVersion = campaign.getOfferVersion();
         Offer offer = offerVersion.getOffer();
 
-        return CampaignPromotionDetailsResponse.builder()
-                .campaignId(campaign.getId())
-                .campaignCode(campaign.getCampaignCode())
-                .promoCode(campaign.getPromoCode())
-                .status(campaign.getStatus())
-                .startAt(campaign.getStartAt())
-                .endAt(campaign.getEndAt())
-                .campaignVersion(campaign.getVersion())
-                .offerId(offer.getId())
-                .offerCode(offer.getOfferCode())
-                .offerVersionNumber(offerVersion.getVersionNumber())
-                .build();
+        log.debug(
+                "Mapping Campaign to PromotionDetailsResponse. campaignCode={}, offerCode={}, offerVersion={}",
+                campaign.getCampaignCode(),
+                offer.getOfferCode(),
+                offerVersion.getVersionNumber()
+        );
+
+        CampaignPromotionDetailsResponse response =
+                CampaignPromotionDetailsResponse.builder()
+                        .campaignId(campaign.getId())
+                        .campaignCode(campaign.getCampaignCode())
+                        .promoCode(campaign.getPromoCode())
+                        .status(campaign.getStatus())
+
+                        .startAt(campaign.getStartAt())
+                        .endAt(campaign.getEndAt())
+                        .campaignVersion(campaign.getVersion())
+
+                        // Offer identification
+                        .offerId(offer.getId())
+                        .offerCode(offer.getOfferCode())
+                        .offerVersionNumber(offerVersion.getVersionNumber())
+
+                        // Immutable discount terms
+                        .offerType(offerVersion.getOfferType())
+                        .discountValue(offerVersion.getDiscountValue())
+                        .currency(offerVersion.getCurrency())
+                        .minimumCartValue(offerVersion.getMinimumCartValue())
+                        .maximumDiscountAmount(
+                                offerVersion.getMaximumDiscountAmount()
+                        )
+                        .build();
+
+        log.debug(
+                "PromotionDetailsResponse mapped successfully. campaignId={}, offerVersion={}",
+                response.getCampaignId(),
+                response.getOfferVersionNumber()
+        );
+
+        return response;
     }
+
+    // ============================================================
+    // UPDATE EXISTING CAMPAIGN ENTITY
+    // ============================================================
 
     public void updateEntity(
             UpdateCampaignRequest request,
             Campaign campaign,
-            OfferVersion offerVersion
-    ) {
-        log.debug("Updating Campaign entity. CampaignId: {}", campaign.getId());
+            OfferVersion offerVersion) {
+
+        log.debug(
+                "Updating Campaign entity. campaignId={}, campaignCode={}",
+                campaign.getId(),
+                campaign.getCampaignCode()
+        );
 
         campaign.setCampaignName(request.getCampaignName());
         campaign.setPromoCode(request.getPromoCode());
@@ -100,5 +158,10 @@ public class CampaignMapper {
         campaign.setStartAt(request.getStartAt());
         campaign.setEndAt(request.getEndAt());
         campaign.setOfferVersion(offerVersion);
+
+        log.debug(
+                "Campaign entity updated successfully. campaignId={}",
+                campaign.getId()
+        );
     }
 }

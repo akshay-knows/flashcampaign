@@ -9,20 +9,13 @@ import java.util.List;
 
 public interface OfferService {
 
-    // Create an offer along with its initial version (v1)
+
     OfferResponse createOffer(CreateOfferRequest request);
-
-    // Retrieve offers
     OfferResponse getOfferById(Long offerId);
-
     OfferResponse getOfferByCode(String offerCode);
-
     List<OfferResponse> getAllOffers();
-
-    // Retrieve immutable version history
     List<OfferVersionResponse> getOfferVersions(Long offerId);
-
-    OfferVersionResponse getOfferVersion(
+      OfferVersionResponse getOfferVersion(
             Long offerId,
             Long versionNumber
     );
