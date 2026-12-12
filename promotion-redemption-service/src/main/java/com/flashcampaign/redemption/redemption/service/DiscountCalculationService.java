@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
+import java.util.Locale;
 
 @Slf4j
 @Service
@@ -17,201 +18,113 @@ public class DiscountCalculationService {
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     /*
-     * Calculates the discount using the immutable offer terms
-     * returned by Promotion Catalog Service.
+     * Calculates discount from the immutable terms returned by Catalog Service.
      *
-     * Sample:
-     *
-     * Cart Amount  = INR 2000
-     * Offer Type   = PERCENTAGE
-     * Discount     = 20%
-     * Maximum Cap  = INR 500
-     *
-     * Calculated Discount = INR 400
+     * Example:
+     * Cart = INR 2,000; offer = 20%; cap = INR 500; result = INR 400.
      */
     public BigDecimal calculateDiscount(
             PromotionDetailsResponse promotion,
             BigDecimal cartAmount,
             String cartCurrency) {
 
-        log.info(
-                "Starting discount calculation. promoCode={}, cartAmount={}, currency={}",
-                promotion != null ? promotion.getPromoCode() : null,
-                cartAmount,
-                cartCurrency
-        );
+        log.info("Starting discount calculation. promoCode={}, cartAmount={}, currency={}",
+                promotion != null ? promotion.getPromoCode() : null, cartAmount, cartCurrency);
 
-        // Step 1: Validate input.
         if (promotion == null || cartAmount == null || cartCurrency == null) {
-
             throw new PromotionEligibilityException(
-                    "Promotion details, cart amount and currency are required."
-            );
+                    "Promotion details, cart amount and currency are required.");
         }
-
         if (cartAmount.compareTo(BigDecimal.ZERO) <= 0) {
-
-            throw new PromotionEligibilityException(
-                    "Cart amount must be greater than zero."
-            );
+            throw new PromotionEligibilityException("Cart amount must be greater than zero.");
         }
 
-        // Step 2: Validate currency.
-        int currencyScale = validateCurrency(
-                promotion.getCurrency(),
-                cartCurrency
-        );
+        int currencyScale = validateCurrency(promotion.getCurrency(), cartCurrency);
+        BigDecimal normalizedCartAmount;
 
-        // Step 3: Validate minimum cart value.
+        try {
+            // Money supplied by the cart must respect the currency's minor-unit precision.
+            normalizedCartAmount = cartAmount.setScale(currencyScale, RoundingMode.UNNECESSARY);
+        } catch (ArithmeticException exception) {
+            throw new PromotionEligibilityException(
+                    "Cart amount has more decimal places than the currency supports.");
+        }
+
         BigDecimal minimumCartValue = promotion.getMinimumCartValue();
-
-        if (minimumCartValue == null
-                || cartAmount.compareTo(minimumCartValue) < 0) {
-
-            log.warn(
-                    "Cart does not meet promotion minimum value. cartAmount={}, minimumCartValue={}",
-                    cartAmount,
-                    minimumCartValue
-            );
-
+        if (minimumCartValue == null || normalizedCartAmount.compareTo(minimumCartValue) < 0) {
+            log.warn("Cart does not meet minimum promotion value. cartAmount={}, minimumCartValue={}",
+                    normalizedCartAmount, minimumCartValue);
             throw new PromotionEligibilityException(
-                    "Cart amount does not meet the minimum purchase requirement."
-            );
+                    "Cart amount does not meet the minimum purchase requirement.");
         }
 
-        // Step 4: Validate discount terms.
         BigDecimal discountValue = promotion.getDiscountValue();
-
-        if (discountValue == null
-                || discountValue.compareTo(BigDecimal.ZERO) <= 0) {
-
-            throw new PromotionEligibilityException(
-                    "Promotion contains invalid discount terms."
-            );
+        if (discountValue == null || discountValue.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new PromotionEligibilityException("Promotion contains invalid discount terms.");
         }
 
-        // Step 5: Calculate discount based on offer type.
         BigDecimal discountAmount;
-
         if (promotion.getOfferType() == OfferType.FLAT) {
-
-            log.debug("Calculating flat discount.");
-
+            log.debug("Calculating flat discount. flatAmount={}", discountValue);
             discountAmount = discountValue;
-
         } else if (promotion.getOfferType() == OfferType.PERCENTAGE) {
-
             if (discountValue.compareTo(HUNDRED) > 0) {
-
                 throw new PromotionEligibilityException(
-                        "Percentage discount cannot exceed 100%."
-                );
+                        "Percentage discount cannot exceed 100%.");
             }
 
-            log.debug(
-                    "Calculating percentage discount. percentage={}",
-                    discountValue
-            );
-
-            discountAmount = cartAmount
+            log.debug("Calculating percentage discount. percentage={}", discountValue);
+            discountAmount = normalizedCartAmount
                     .multiply(discountValue)
-                    .divide(
-                            HUNDRED,
-                            currencyScale + 8,
-                            RoundingMode.HALF_UP
-                    );
-
+                    .divide(HUNDRED, currencyScale + 8, RoundingMode.HALF_UP);
         } else {
-
-            throw new PromotionEligibilityException(
-                    "Unsupported promotion offer type."
-            );
+            throw new PromotionEligibilityException("Unsupported promotion offer type.");
         }
 
-        // Step 6: Apply maximum discount cap, if configured.
-        BigDecimal maximumDiscount =
-                promotion.getMaximumDiscountAmount();
-
-        if (maximumDiscount != null
-                && discountAmount.compareTo(maximumDiscount) > 0) {
-
-            log.debug(
-                    "Maximum discount cap applied. calculated={}, maximum={}",
-                    discountAmount,
-                    maximumDiscount
-            );
-
+        BigDecimal maximumDiscount = promotion.getMaximumDiscountAmount();
+        if (maximumDiscount != null && discountAmount.compareTo(maximumDiscount) > 0) {
+            log.debug("Applying maximum discount cap. calculated={}, maximum={}",
+                    discountAmount, maximumDiscount);
             discountAmount = maximumDiscount;
         }
 
-        // Step 7: Discount cannot exceed the cart amount.
-        if (discountAmount.compareTo(cartAmount) > 0) {
-
-            discountAmount = cartAmount;
+        if (discountAmount.compareTo(normalizedCartAmount) > 0) {
+            discountAmount = normalizedCartAmount;
         }
 
-        // Step 8: Round based on the currency's minor unit precision.
-        discountAmount = discountAmount.setScale(
-                currencyScale,
-                RoundingMode.HALF_UP
-        );
+        discountAmount = discountAmount.setScale(currencyScale, RoundingMode.HALF_UP);
+        if (discountAmount.compareTo(normalizedCartAmount) > 0) {
+            // Defensive guard after rounding.
+            discountAmount = normalizedCartAmount;
+        }
 
-        log.info(
-                "Discount calculated successfully. promoCode={}, discountAmount={}",
-                promotion.getPromoCode(),
-                discountAmount
-        );
-
+        log.info("Discount calculated. promoCode={}, discountAmount={}, payableAmount={}",
+                promotion.getPromoCode(), discountAmount,
+                normalizedCartAmount.subtract(discountAmount));
         return discountAmount;
     }
 
-    /*
-     * Validates both currencies and returns the number of
-     * fractional digits supported by the requested currency.
-     */
-    private int validateCurrency(
-            String promotionCurrency,
-            String cartCurrency) {
-
+    private int validateCurrency(String promotionCurrency, String cartCurrency) {
         if (promotionCurrency == null || cartCurrency == null) {
-
-            throw new PromotionEligibilityException(
-                    "Currency information is required."
-            );
+            throw new PromotionEligibilityException("Currency information is required.");
         }
 
         try {
-
-            Currency offerCurrency =
-                    Currency.getInstance(promotionCurrency.trim().toUpperCase());
-
-            Currency requestedCurrency =
-                    Currency.getInstance(cartCurrency.trim().toUpperCase());
+            Currency offerCurrency = Currency.getInstance(promotionCurrency.trim().toUpperCase(Locale.ROOT));
+            Currency requestedCurrency = Currency.getInstance(cartCurrency.trim().toUpperCase(Locale.ROOT));
 
             if (!offerCurrency.equals(requestedCurrency)) {
-
                 throw new PromotionEligibilityException(
-                        "Cart currency does not match promotion currency."
-                );
+                        "Cart currency does not match promotion currency.");
             }
 
-            int fractionDigits =
-                    requestedCurrency.getDefaultFractionDigits();
-
+            int fractionDigits = requestedCurrency.getDefaultFractionDigits();
             if (fractionDigits < 0) {
-
-                throw new PromotionEligibilityException(
-                        "Unsupported currency precision."
-                );
+                throw new PromotionEligibilityException("Unsupported currency precision.");
             }
-
             return fractionDigits;
-
         } catch (IllegalArgumentException exception) {
-
-            throw new PromotionEligibilityException(
-                    "Invalid currency code."
-            );
+            throw new PromotionEligibilityException("Invalid currency code.");
         }
     }
 }
