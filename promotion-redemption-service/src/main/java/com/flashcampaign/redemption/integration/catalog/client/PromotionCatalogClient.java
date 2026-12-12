@@ -1,0 +1,18 @@
+package com.flashcampaign.redemption.integration.catalog.client;
+
+import com.flashcampaign.redemption.integration.catalog.dto.PromotionDetailsResponse;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+@FeignClient(
+        name = "promotion-catalog-service",
+        url = "${services.catalog.base-url}"
+)
+public interface PromotionCatalogClient {
+
+    @GetMapping("/api/v1/internal/promotions/{promoCode}")
+    PromotionDetailsResponse getPromotionDetails(
+            @PathVariable("promoCode") String promoCode
+    );
+}
