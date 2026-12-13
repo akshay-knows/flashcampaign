@@ -2,6 +2,7 @@ package com.flashcampaign.catalog.campaign.controller;
 
 import com.flashcampaign.catalog.campaign.dto.response.CampaignResponse;
 import com.flashcampaign.catalog.campaign.service.CampaignService;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -9,8 +10,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+@Validated
 @RestController
 @RequiredArgsConstructor
 @Slf4j
@@ -57,7 +60,7 @@ public class PublicCampaignController {
      */
     @GetMapping("/{campaignCode}")
     public ResponseEntity<CampaignResponse> getPublicCampaign(
-            @PathVariable String campaignCode) {
+            @PathVariable @NotBlank String campaignCode) {
 
         log.info(
                 "REST request received for public campaign. campaignCode={}",
