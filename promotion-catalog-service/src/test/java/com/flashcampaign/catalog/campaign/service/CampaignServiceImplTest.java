@@ -276,7 +276,7 @@ class CampaignServiceImplTest {
 
     @Test
     void getAllCampaigns_shouldReturnEmptyPage_whenNoCampaignsMatch() {
-        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -851,7 +851,7 @@ class CampaignServiceImplTest {
 
     @Test
     void getActiveCampaigns_shouldReturnEmptyPage_whenNoActiveCampaignsExist() {
-        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Pageable pageable = PageRequest.of(0, 10);
