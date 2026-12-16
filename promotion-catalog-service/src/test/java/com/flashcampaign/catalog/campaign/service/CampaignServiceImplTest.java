@@ -233,7 +233,7 @@ class CampaignServiceImplTest {
         Page<CampaignResponse> result =
                 campaignService.getAllCampaigns(new CampaignFilterRequest(), pageable);
 
-        assertThat(result).isEmpty();
+        assertThat(result.getContent()).isEmpty();
         verifyNoInteractions(campaignMapper);
     }
 
