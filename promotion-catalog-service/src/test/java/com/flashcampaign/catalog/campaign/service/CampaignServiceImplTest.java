@@ -133,12 +133,12 @@ class CampaignServiceImplTest {
         when(campaignRepository.existsByCampaignCode("SUMMER2027")).thenReturn(true);
 
         // ACT
-        IllegalArgumentException exception = Throwable thrown = catchThrowable(() -> campaignService.createCampaign(request));
+        Throwable thrown = catchThrowable(() -> campaignService.createCampaign(request));
 
         // ASSERT
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
-
-        assertThat(exception).hasMessageContaining("SUMMER2027");
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("SUMMER2027");
         // VERIFY
         verify(campaignRepository).existsByCampaignCode("SUMMER2027");
         verify(campaignRepository, never()).existsByPromoCode(anyString());
@@ -286,8 +286,8 @@ class CampaignServiceImplTest {
                 org.mockito.ArgumentMatchers.<Specification<Campaign>>any(), eq(pageable)))
                 .thenReturn(emptyPage);
 
-        Page<CampaignResponse> result =
         // ACT
+        Page<CampaignResponse> result =
                 campaignService.getAllCampaigns(new CampaignFilterRequest(), pageable);
 
         // ASSERT
@@ -954,8 +954,8 @@ class CampaignServiceImplTest {
         when(campaignRepository.findByPromoCode("SUMMER20")).thenReturn(Optional.of(campaign));
         when(campaignMapper.toPromotionDetailsResponse(campaign)).thenReturn(response);
 
-        CampaignPromotionDetailsResponse result =
         // ACT
+        CampaignPromotionDetailsResponse result =
                 campaignService.getPromotionDetailsByPromoCode("SUMMER20");
 
         // ASSERT
