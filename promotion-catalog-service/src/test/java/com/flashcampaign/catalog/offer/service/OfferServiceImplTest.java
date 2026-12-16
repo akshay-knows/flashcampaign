@@ -154,7 +154,7 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferById_shouldThrowNotFound_whenOfferHasNoVersion() {
-        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
@@ -223,7 +223,7 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferByCode_shouldThrowNotFound_whenOfferHasNoVersion() {
-        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
@@ -277,7 +277,7 @@ class OfferServiceImplTest {
 
     @Test
     void getAllOffers_shouldReturnEmptyList_whenNoOffersExist() {
-        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         when(offerRepository.findAll()).thenReturn(List.of());
@@ -293,7 +293,7 @@ class OfferServiceImplTest {
 
     @Test
     void getAllOffers_shouldThrowNotFound_whenAnOfferHasNoVersion() {
-        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
@@ -344,7 +344,7 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferVersions_shouldReturnEmptyList_whenOfferHasNoVersions() {
-        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
@@ -495,7 +495,7 @@ class OfferServiceImplTest {
 
     @Test
     void createOfferVersion_shouldThrowNotFound_whenNoPreviousVersionExists() {
-        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
@@ -516,7 +516,7 @@ class OfferServiceImplTest {
 
     @Test
     void createOfferVersion_shouldThrowArithmeticException_whenVersionNumberOverflows() {
-        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
@@ -608,7 +608,7 @@ class OfferServiceImplTest {
 
     @Test
     void activateOffer_shouldReject_whenOfferHasNoVersion() {
-        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
         Offer offer = offer(OfferStatus.DRAFT, 10L);
