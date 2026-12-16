@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -50,6 +50,9 @@ class OfferServiceImplTest {
 
     @Test
     void createOffer_shouldCreateOfferAndInitialVersion_whenRequestIsValid() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         CreateOfferRequest request = validCreateOfferRequest();
         OfferTermsRequest terms = request.getInitialVersion();
         Offer mappedOffer = offer(OfferStatus.DRAFT, 10L);
@@ -68,9 +71,12 @@ class OfferServiceImplTest {
         when(offerVersionRepository.save(mappedVersion)).thenReturn(savedVersion);
         when(mapper.mapToResponse(savedOffer, 1L)).thenReturn(expected);
 
+        // ACT
         OfferResponse result = offerService.createOffer(request);
 
+        // ASSERT
         assertThat(result).isSameAs(expected);
+        // VERIFY
         verify(offerRepository).existsByOfferCode("SUMMER-OFFER");
         verify(mapper).mapToEntity(request);
         verify(offerRepository).save(mappedOffer);
@@ -81,12 +87,19 @@ class OfferServiceImplTest {
 
     @Test
     void createOffer_shouldReject_whenOfferCodeAlreadyExists() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         CreateOfferRequest request = validCreateOfferRequest();
         when(offerRepository.existsByOfferCode("SUMMER-OFFER")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> offerService.createOffer(request));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.createOffer(request));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+
+        // VERIFY
         verify(offerRepository).existsByOfferCode("SUMMER-OFFER");
         verifyNoInteractions(offerVersionRepository, mapper);
         verify(offerRepository, never()).save(any(Offer.class));
@@ -98,6 +111,9 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferById_shouldReturnOfferWithLatestVersion_whenOfferExists() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         OfferVersion latestVersion = offerVersion(offer, 3L);
         OfferResponse expected = OfferResponse.builder()
@@ -110,32 +126,49 @@ class OfferServiceImplTest {
                 .thenReturn(Optional.of(latestVersion));
         when(mapper.mapToResponse(offer, 3L)).thenReturn(expected);
 
+        // ACT
         OfferResponse result = offerService.getOfferById(10L);
 
+        // ASSERT
         assertThat(result).isSameAs(expected);
+        // VERIFY
         verify(mapper).mapToResponse(offer, 3L);
     }
 
     @Test
     void getOfferById_shouldThrowNotFound_whenOfferDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findById(10L)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.getOfferById(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getOfferById(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
     }
 
     @Test
     void getOfferById_shouldThrowNotFound_whenOfferHasNoVersion() {
+        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.getOfferById(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getOfferById(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(mapper);
     }
 
@@ -145,6 +178,9 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferByCode_shouldReturnOfferWithLatestVersion_whenOfferExists() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         OfferVersion latestVersion = offerVersion(offer, 2L);
         OfferResponse expected = OfferResponse.builder()
@@ -157,9 +193,12 @@ class OfferServiceImplTest {
                 .thenReturn(Optional.of(latestVersion));
         when(mapper.mapToResponse(offer, 2L)).thenReturn(expected);
 
+        // ACT
         OfferResponse result = offerService.getOfferByCode("SUMMER-OFFER");
 
+        // ASSERT
         assertThat(result).isSameAs(expected);
+        // VERIFY
         verify(offerRepository).findByOfferCode("SUMMER-OFFER");
         verify(offerVersionRepository).findTopByOfferIdOrderByVersionNumberDesc(10L);
         verify(mapper).mapToResponse(offer, 2L);
@@ -167,24 +206,38 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferByCode_shouldThrowNotFound_whenOfferCodeDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findByOfferCode("UNKNOWN")).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.getOfferByCode("UNKNOWN"));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getOfferByCode("UNKNOWN"));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
     }
 
     @Test
     void getOfferByCode_shouldThrowNotFound_whenOfferHasNoVersion() {
+        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         when(offerRepository.findByOfferCode("SUMMER-OFFER")).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.getOfferByCode("SUMMER-OFFER"));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getOfferByCode("SUMMER-OFFER"));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(mapper);
     }
 
@@ -194,6 +247,9 @@ class OfferServiceImplTest {
 
     @Test
     void getAllOffers_shouldReturnOffersWithLatestVersions_whenOffersExist() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer firstOffer = offer(OfferStatus.ACTIVE, 10L);
         Offer secondOffer = offer(OfferStatus.DRAFT, 20L);
         OfferVersion firstLatest = offerVersion(firstOffer, 3L);
@@ -209,32 +265,49 @@ class OfferServiceImplTest {
         when(mapper.mapToResponse(firstOffer, 3L)).thenReturn(firstResponse);
         when(mapper.mapToResponse(secondOffer, 2L)).thenReturn(secondResponse);
 
+        // ACT
         List<OfferResponse> result = offerService.getAllOffers();
 
+        // ASSERT
         assertThat(result).containsExactly(firstResponse, secondResponse);
+        // VERIFY
         verify(mapper).mapToResponse(firstOffer, 3L);
         verify(mapper).mapToResponse(secondOffer, 2L);
     }
 
     @Test
     void getAllOffers_shouldReturnEmptyList_whenNoOffersExist() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         when(offerRepository.findAll()).thenReturn(List.of());
 
+        // ACT
         List<OfferResponse> result = offerService.getAllOffers();
 
+        // ASSERT
         assertThat(result).isEmpty();
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
     }
 
     @Test
     void getAllOffers_shouldThrowNotFound_whenAnOfferHasNoVersion() {
+        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         when(offerRepository.findAll()).thenReturn(List.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, offerService::getAllOffers);
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getAllOffers());
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(mapper);
     }
 
@@ -244,6 +317,9 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferVersions_shouldReturnMappedVersionHistory_whenOfferExists() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         OfferVersion first = offerVersion(offer, 2L);
         OfferVersion second = offerVersion(offer, 1L);
@@ -256,31 +332,49 @@ class OfferServiceImplTest {
         when(mapper.mapToVersionResponse(first)).thenReturn(firstResponse);
         when(mapper.mapToVersionResponse(second)).thenReturn(secondResponse);
 
+        // ACT
         List<OfferVersionResponse> result = offerService.getOfferVersions(10L);
 
+        // ASSERT
         assertThat(result).containsExactly(firstResponse, secondResponse);
-    }
+    
+
+        // VERIFY
+        // No additional interaction verification is needed for this result-focused test.}
 
     @Test
     void getOfferVersions_shouldReturnEmptyList_whenOfferHasNoVersions() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findAllByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(List.of());
 
+        // ACT
         List<OfferVersionResponse> result = offerService.getOfferVersions(10L);
 
+        // ASSERT
         assertThat(result).isEmpty();
+        // VERIFY
         verifyNoInteractions(mapper);
     }
 
     @Test
     void getOfferVersions_shouldThrowNotFound_whenOfferDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findById(10L)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.getOfferVersions(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getOfferVersions(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
     }
 
@@ -290,6 +384,9 @@ class OfferServiceImplTest {
 
     @Test
     void getOfferVersion_shouldReturnVersion_whenOfferAndVersionExist() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         OfferVersion version = offerVersion(offer, 2L);
         OfferVersionResponse expected = OfferVersionResponse.builder().versionNumber(2L).build();
@@ -299,31 +396,48 @@ class OfferServiceImplTest {
                 .thenReturn(Optional.of(version));
         when(mapper.mapToVersionResponse(version)).thenReturn(expected);
 
+        // ACT
         OfferVersionResponse result = offerService.getOfferVersion(10L, 2L);
 
+        // ASSERT
         assertThat(result).isSameAs(expected);
+        // VERIFY
         verify(mapper).mapToVersionResponse(version);
     }
 
     @Test
     void getOfferVersion_shouldThrowNotFound_whenOfferDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.existsById(10L)).thenReturn(false);
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.getOfferVersion(10L, 2L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getOfferVersion(10L, 2L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
     }
 
     @Test
     void getOfferVersion_shouldThrowNotFound_whenVersionDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.existsById(10L)).thenReturn(true);
         when(offerVersionRepository.findByOfferIdAndVersionNumber(10L, 2L))
                 .thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.getOfferVersion(10L, 2L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.getOfferVersion(10L, 2L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(mapper);
     }
 
@@ -333,6 +447,9 @@ class OfferServiceImplTest {
 
     @Test
     void createOfferVersion_shouldCreateNextVersion_whenOfferAndLatestVersionExist() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         OfferVersion latest = offerVersion(offer, 2L);
         OfferTermsRequest request = validOfferTermsRequest();
@@ -347,9 +464,12 @@ class OfferServiceImplTest {
         when(offerVersionRepository.save(mapped)).thenReturn(saved);
         when(mapper.mapToVersionResponse(saved)).thenReturn(expected);
 
+        // ACT
         OfferVersionResponse result = offerService.createOfferVersion(10L, request);
 
+        // ASSERT
         assertThat(result).isSameAs(expected);
+        // VERIFY
         verify(mapper).mapToVersionEntity(request, offer, 3L);
         verify(offerVersionRepository).save(mapped);
         verify(mapper).mapToVersionResponse(saved);
@@ -357,40 +477,61 @@ class OfferServiceImplTest {
 
     @Test
     void createOfferVersion_shouldThrowNotFound_whenOfferDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findById(10L)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(mapper);
         verifyNoInteractions(offerVersionRepository);
     }
 
     @Test
     void createOfferVersion_shouldThrowNotFound_whenNoPreviousVersionExists() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(mapper);
         verify(offerVersionRepository, never()).save(any(OfferVersion.class));
     }
 
     @Test
     void createOfferVersion_shouldThrowArithmeticException_whenVersionNumberOverflows() {
+        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         OfferVersion latest = offerVersion(offer, Long.MAX_VALUE);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.of(latest));
 
-        assertThrows(ArithmeticException.class,
-                () -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ArithmeticException.class);
+
+        // VERIFY
         verifyNoInteractions(mapper);
         verify(offerVersionRepository, never()).save(any(OfferVersion.class));
     }
@@ -401,6 +542,9 @@ class OfferServiceImplTest {
 
     @Test
     void activateOffer_shouldActivateOffer_whenOfferHasAtLeastOneVersion() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.DRAFT, 10L);
         OfferVersion latest = offerVersion(offer, 2L);
         OfferResponse expected = OfferResponse.builder()
@@ -415,46 +559,70 @@ class OfferServiceImplTest {
         when(offerRepository.save(offer)).thenReturn(offer);
         when(mapper.mapToResponse(offer, 2L)).thenReturn(expected);
 
+        // ACT
         OfferResponse result = offerService.activateOffer(10L);
 
+        // ASSERT
         assertThat(offer.getStatus()).isEqualTo(OfferStatus.ACTIVE);
         assertThat(result).isSameAs(expected);
+        // VERIFY
         verify(offerRepository).save(offer);
         verify(mapper).mapToResponse(offer, 2L);
     }
 
     @Test
     void activateOffer_shouldThrowNotFound_whenOfferDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findById(10L)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.activateOffer(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.activateOffer(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
     }
 
     @Test
     void activateOffer_shouldReject_whenOfferIsAlreadyActive() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findById(10L))
                 .thenReturn(Optional.of(offer(OfferStatus.ACTIVE, 10L)));
 
-        assertThrows(IllegalStateException.class,
-                () -> offerService.activateOffer(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.activateOffer(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(IllegalStateException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
         verify(offerRepository, never()).save(any(Offer.class));
     }
 
     @Test
     void activateOffer_shouldReject_whenOfferHasNoVersion() {
+        // TEST TYPE: EDGE-CASE TEST (empty, missing-data, or boundary condition)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.DRAFT, 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
 
-        assertThrows(IllegalStateException.class,
-                () -> offerService.activateOffer(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.activateOffer(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(IllegalStateException.class);
+
+        // VERIFY
         verify(offerRepository, never()).save(any(Offer.class));
         verifyNoInteractions(mapper);
     }
@@ -465,6 +633,9 @@ class OfferServiceImplTest {
 
     @Test
     void deactivateOffer_shouldDeactivateOffer_whenOfferIsActive() {
+        // TEST TYPE: PRIMARY METHOD TEST (successful path)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         OfferVersion latest = offerVersion(offer, 2L);
         OfferResponse expected = OfferResponse.builder()
@@ -479,46 +650,70 @@ class OfferServiceImplTest {
         when(offerRepository.save(offer)).thenReturn(offer);
         when(mapper.mapToResponse(offer, 2L)).thenReturn(expected);
 
+        // ACT
         OfferResponse result = offerService.deactivateOffer(10L);
 
+        // ASSERT
         assertThat(offer.getStatus()).isEqualTo(OfferStatus.INACTIVE);
         assertThat(result).isSameAs(expected);
+        // VERIFY
         verify(offerRepository).save(offer);
         verify(mapper).mapToResponse(offer, 2L);
     }
 
     @Test
     void deactivateOffer_shouldThrowNotFound_whenOfferDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findById(10L)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.deactivateOffer(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.deactivateOffer(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
     }
 
     @Test
     void deactivateOffer_shouldReject_whenOfferIsNotActive() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         when(offerRepository.findById(10L))
                 .thenReturn(Optional.of(offer(OfferStatus.DRAFT, 10L)));
 
-        assertThrows(IllegalStateException.class,
-                () -> offerService.deactivateOffer(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.deactivateOffer(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(IllegalStateException.class);
+
+        // VERIFY
         verifyNoInteractions(offerVersionRepository, mapper);
         verify(offerRepository, never()).save(any(Offer.class));
     }
 
     @Test
     void deactivateOffer_shouldThrowNotFound_whenLatestVersionDoesNotExist() {
+        // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
+        // ARRANGE
+
         Offer offer = offer(OfferStatus.ACTIVE, 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
-                () -> offerService.deactivateOffer(10L));
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.deactivateOffer(10L));
 
+        // ASSERT
+        assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
+
+        // VERIFY
         verify(offerRepository, never()).save(any(Offer.class));
         verifyNoInteractions(mapper);
     }
