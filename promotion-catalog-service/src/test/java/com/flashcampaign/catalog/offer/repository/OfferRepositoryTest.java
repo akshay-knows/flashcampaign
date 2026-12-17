@@ -22,23 +22,26 @@ class OfferRepositoryTest {
 
     @Test
     void findByOfferCode_shouldReturnOffer_whenOfferExists() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        Offer savedOffer = persistOffer("FIND-CODE", OfferStatus.ACTIVE);
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-FIND-CODE")
+                .offerName("Summer Discount")
+                .description("Summer discount offer")
+                .status(OfferStatus.ACTIVE)
+                .build());
 
         // ACT
         var result = offerRepository.findByOfferCode("OFFER-FIND-CODE");
 
         // ASSERT
         assertThat(result).isPresent();
-        assertThat(result.get().getId()).isEqualTo(savedOffer.getId());
-        assertThat(result.get().getOfferName()).isEqualTo("Offer FIND-CODE");
+        assertThat(result.get().getId()).isEqualTo(offer.getId());
+        assertThat(result.get().getOfferName()).isEqualTo("Summer Discount");
         assertThat(result.get().getStatus()).isEqualTo(OfferStatus.ACTIVE);
     }
 
     @Test
     void findByOfferCode_shouldReturnEmpty_whenOfferDoesNotExist() {
-        // TEST TYPE: NEGATIVE REPOSITORY TEST
         // ARRANGE
         String unknownOfferCode = "OFFER-UNKNOWN";
 
@@ -55,9 +58,13 @@ class OfferRepositoryTest {
 
     @Test
     void existsByOfferCode_shouldReturnTrueForExistingCodeAndFalseForUnknownCode() {
-        // TEST TYPE: PRIMARY + NEGATIVE REPOSITORY TEST
         // ARRANGE
-        persistOffer("EXISTS-CODE", OfferStatus.DRAFT);
+        offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-EXISTS-CODE")
+                .offerName("Offer for exists test")
+                .description("Repository test offer")
+                .status(OfferStatus.DRAFT)
+                .build());
 
         // ACT
         boolean exists = offerRepository.existsByOfferCode("OFFER-EXISTS-CODE");
@@ -66,20 +73,5 @@ class OfferRepositoryTest {
         // ASSERT
         assertThat(exists).isTrue();
         assertThat(doesNotExist).isFalse();
-    }
-
-    // -------------------------------------------------------------------------
-    // TEST DATA HELPERS
-    // -------------------------------------------------------------------------
-
-    private Offer persistOffer(String suffix, OfferStatus status) {
-        Offer offer = Offer.builder()
-                .offerCode("OFFER-" + suffix)
-                .offerName("Offer " + suffix)
-                .description("Repository test offer")
-                .status(status)
-                .build();
-
-        return offerRepository.saveAndFlush(offer);
     }
 }
