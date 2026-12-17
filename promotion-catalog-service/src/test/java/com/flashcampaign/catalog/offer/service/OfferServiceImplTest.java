@@ -53,12 +53,51 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        CreateOfferRequest request = validCreateOfferRequest();
+        CreateOfferRequest request = new CreateOfferRequest();
+        request.setOfferCode("SUMMER-OFFER");
+        request.setOfferName("Summer Discount");
+        request.setDescription("Summer discount offer");
+
+        OfferTermsRequest initialVersion = new OfferTermsRequest();
+        initialVersion.setOfferType(OfferType.PERCENTAGE);
+        initialVersion.setDiscountValue(new BigDecimal("20"));
+        initialVersion.setCurrency("INR");
+        initialVersion.setMinimumCartValue(new BigDecimal("500"));
+        initialVersion.setMaximumDiscountAmount(new BigDecimal("200"));
+        request.setInitialVersion(initialVersion);
         OfferTermsRequest terms = request.getInitialVersion();
-        Offer mappedOffer = offer(OfferStatus.DRAFT, 10L);
-        Offer savedOffer = offer(OfferStatus.DRAFT, 10L);
-        OfferVersion mappedVersion = offerVersion(savedOffer, 1L);
-        OfferVersion savedVersion = offerVersion(savedOffer, 1L);
+        Offer mappedOffer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.DRAFT)
+                .build();
+        ReflectionTestUtils.setField(mappedOffer, "id", 10L);
+        Offer savedOffer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.DRAFT)
+                .build();
+        ReflectionTestUtils.setField(savedOffer, "id", 10L);
+        OfferVersion mappedVersion = OfferVersion.builder()
+                .offer(savedOffer)
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        OfferVersion savedVersion = OfferVersion.builder()
+                .offer(savedOffer)
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferResponse expected = OfferResponse.builder()
                 .offerCode("SUMMER-OFFER")
                 .latestVersionNumber(1L)
@@ -90,7 +129,18 @@ class OfferServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CreateOfferRequest request = validCreateOfferRequest();
+        CreateOfferRequest request = new CreateOfferRequest();
+        request.setOfferCode("SUMMER-OFFER");
+        request.setOfferName("Summer Discount");
+        request.setDescription("Summer discount offer");
+
+        OfferTermsRequest initialVersion = new OfferTermsRequest();
+        initialVersion.setOfferType(OfferType.PERCENTAGE);
+        initialVersion.setDiscountValue(new BigDecimal("20"));
+        initialVersion.setCurrency("INR");
+        initialVersion.setMinimumCartValue(new BigDecimal("500"));
+        initialVersion.setMaximumDiscountAmount(new BigDecimal("200"));
+        request.setInitialVersion(initialVersion);
         when(offerRepository.existsByOfferCode("SUMMER-OFFER")).thenReturn(true);
 
         // ACT
@@ -114,8 +164,22 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
-        OfferVersion latestVersion = offerVersion(offer, 3L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion latestVersion = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(3L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferResponse expected = OfferResponse.builder()
                 .offerCode("SUMMER-OFFER")
                 .latestVersionNumber(3L)
@@ -157,7 +221,13 @@ class OfferServiceImplTest {
         // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
@@ -181,8 +251,22 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
-        OfferVersion latestVersion = offerVersion(offer, 2L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion latestVersion = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferResponse expected = OfferResponse.builder()
                 .offerCode("SUMMER-OFFER")
                 .latestVersionNumber(2L)
@@ -226,7 +310,13 @@ class OfferServiceImplTest {
         // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         when(offerRepository.findByOfferCode("SUMMER-OFFER")).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
@@ -250,10 +340,38 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer firstOffer = offer(OfferStatus.ACTIVE, 10L);
-        Offer secondOffer = offer(OfferStatus.DRAFT, 20L);
-        OfferVersion firstLatest = offerVersion(firstOffer, 3L);
-        OfferVersion secondLatest = offerVersion(secondOffer, 2L);
+        Offer firstOffer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(firstOffer, "id", 10L);
+        Offer secondOffer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.DRAFT)
+                .build();
+        ReflectionTestUtils.setField(secondOffer, "id", 20L);
+        OfferVersion firstLatest = OfferVersion.builder()
+                .offer(firstOffer)
+                .versionNumber(3L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        OfferVersion secondLatest = OfferVersion.builder()
+                .offer(secondOffer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferResponse firstResponse = OfferResponse.builder().offerCode("FIRST").build();
         OfferResponse secondResponse = OfferResponse.builder().offerCode("SECOND").build();
 
@@ -296,7 +414,13 @@ class OfferServiceImplTest {
         // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         when(offerRepository.findAll()).thenReturn(List.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
@@ -320,9 +444,31 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
-        OfferVersion first = offerVersion(offer, 2L);
-        OfferVersion second = offerVersion(offer, 1L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion first = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        OfferVersion second = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferVersionResponse firstResponse = OfferVersionResponse.builder().versionNumber(2L).build();
         OfferVersionResponse secondResponse = OfferVersionResponse.builder().versionNumber(1L).build();
 
@@ -348,7 +494,13 @@ class OfferServiceImplTest {
         // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findAllByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(List.of());
@@ -388,8 +540,22 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
-        OfferVersion version = offerVersion(offer, 2L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion version = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferVersionResponse expected = OfferVersionResponse.builder().versionNumber(2L).build();
 
         when(offerRepository.existsById(10L)).thenReturn(true);
@@ -451,11 +617,46 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
-        OfferVersion latest = offerVersion(offer, 2L);
-        OfferTermsRequest request = validOfferTermsRequest();
-        OfferVersion mapped = offerVersion(offer, 3L);
-        OfferVersion saved = offerVersion(offer, 3L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion latest = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        OfferTermsRequest request = new OfferTermsRequest();
+        request.setOfferType(OfferType.PERCENTAGE);
+        request.setDiscountValue(new BigDecimal("20"));
+        request.setCurrency("INR");
+        request.setMinimumCartValue(new BigDecimal("500"));
+        request.setMaximumDiscountAmount(new BigDecimal("200"));
+        OfferVersion mapped = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(3L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        OfferVersion saved = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(3L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferVersionResponse expected = OfferVersionResponse.builder().versionNumber(3L).build();
 
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
@@ -483,8 +684,15 @@ class OfferServiceImplTest {
 
         when(offerRepository.findById(10L)).thenReturn(Optional.empty());
 
+        OfferTermsRequest request = new OfferTermsRequest();
+        request.setOfferType(OfferType.PERCENTAGE);
+        request.setDiscountValue(new BigDecimal("20"));
+        request.setCurrency("INR");
+        request.setMinimumCartValue(new BigDecimal("500"));
+        request.setMaximumDiscountAmount(new BigDecimal("200"));
+
         // ACT
-        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
@@ -499,13 +707,26 @@ class OfferServiceImplTest {
         // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
 
+        OfferTermsRequest request = new OfferTermsRequest();
+        request.setOfferType(OfferType.PERCENTAGE);
+        request.setDiscountValue(new BigDecimal("20"));
+        request.setCurrency("INR");
+        request.setMinimumCartValue(new BigDecimal("500"));
+        request.setMaximumDiscountAmount(new BigDecimal("200"));
+
         // ACT
-        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
@@ -520,14 +741,35 @@ class OfferServiceImplTest {
         // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
-        OfferVersion latest = offerVersion(offer, Long.MAX_VALUE);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion latest = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(Long.MAX_VALUE)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.of(latest));
 
+        OfferTermsRequest request = new OfferTermsRequest();
+        request.setOfferType(OfferType.PERCENTAGE);
+        request.setDiscountValue(new BigDecimal("20"));
+        request.setCurrency("INR");
+        request.setMinimumCartValue(new BigDecimal("500"));
+        request.setMaximumDiscountAmount(new BigDecimal("200"));
+
         // ACT
-        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, validOfferTermsRequest()));
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(ArithmeticException.class);
@@ -546,8 +788,22 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.DRAFT, 10L);
-        OfferVersion latest = offerVersion(offer, 2L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.DRAFT)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion latest = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferResponse expected = OfferResponse.builder()
                 .offerCode("SUMMER-OFFER")
                 .status(OfferStatus.ACTIVE)
@@ -593,8 +849,14 @@ class OfferServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        when(offerRepository.findById(10L))
-                .thenReturn(Optional.of(offer(OfferStatus.ACTIVE, 10L)));
+        Offer activeOffer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(activeOffer, "id", 10L);
+        when(offerRepository.findById(10L)).thenReturn(Optional.of(activeOffer));
 
         // ACT
         Throwable thrown = catchThrowable(() -> offerService.activateOffer(10L));
@@ -612,7 +874,13 @@ class OfferServiceImplTest {
         // TEST TYPE: EDGE-CASE TEST (empty result, missing state/data, or numeric boundary)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.DRAFT, 10L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.DRAFT)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
@@ -637,8 +905,22 @@ class OfferServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
-        OfferVersion latest = offerVersion(offer, 2L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion latest = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
         OfferResponse expected = OfferResponse.builder()
                 .offerCode("SUMMER-OFFER")
                 .status(OfferStatus.INACTIVE)
@@ -684,8 +966,14 @@ class OfferServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        when(offerRepository.findById(10L))
-                .thenReturn(Optional.of(offer(OfferStatus.DRAFT, 10L)));
+        Offer draftOffer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.DRAFT)
+                .build();
+        ReflectionTestUtils.setField(draftOffer, "id", 10L);
+        when(offerRepository.findById(10L)).thenReturn(Optional.of(draftOffer));
 
         // ACT
         Throwable thrown = catchThrowable(() -> offerService.deactivateOffer(10L));
@@ -703,7 +991,13 @@ class OfferServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE, 10L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .description("Offer test data")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         when(offerRepository.findById(10L)).thenReturn(Optional.of(offer));
         when(offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(10L))
                 .thenReturn(Optional.empty());
@@ -719,49 +1013,4 @@ class OfferServiceImplTest {
         verifyNoInteractions(mapper);
     }
 
-    // -------------------------------------------------------------------------
-    // TEST DATA HELPERS
-    // -------------------------------------------------------------------------
-
-    private static CreateOfferRequest validCreateOfferRequest() {
-        CreateOfferRequest request = new CreateOfferRequest();
-        request.setOfferCode("SUMMER-OFFER");
-        request.setOfferName("Summer Discount");
-        request.setDescription("Summer discount offer");
-        request.setInitialVersion(validOfferTermsRequest());
-        return request;
-    }
-
-    private static OfferTermsRequest validOfferTermsRequest() {
-        OfferTermsRequest request = new OfferTermsRequest();
-        request.setOfferType(OfferType.PERCENTAGE);
-        request.setDiscountValue(new BigDecimal("20"));
-        request.setCurrency("INR");
-        request.setMinimumCartValue(new BigDecimal("500"));
-        request.setMaximumDiscountAmount(new BigDecimal("200"));
-        return request;
-    }
-
-    private static Offer offer(OfferStatus status, Long id) {
-        Offer offer = Offer.builder()
-                .offerCode("SUMMER-OFFER")
-                .offerName("Summer Discount")
-                .description("Offer test data")
-                .status(status)
-                .build();
-        ReflectionTestUtils.setField(offer, "id", id);
-        return offer;
-    }
-
-    private static OfferVersion offerVersion(Offer offer, Long versionNumber) {
-        return OfferVersion.builder()
-                .offer(offer)
-                .versionNumber(versionNumber)
-                .offerType(OfferType.PERCENTAGE)
-                .discountValue(new BigDecimal("20"))
-                .currency("INR")
-                .minimumCartValue(new BigDecimal("500"))
-                .maximumDiscountAmount(new BigDecimal("200"))
-                .build();
-    }
 }
