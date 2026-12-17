@@ -74,10 +74,40 @@ class CampaignServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        CreateCampaignRequest request = validCreateRequest();
-        Offer offer = offer(OfferStatus.ACTIVE);
-        OfferVersion offerVersion = offerVersion(offer, 1L);
-        Campaign campaign = campaign(CampaignStatus.DRAFT, offerVersion);
+        CreateCampaignRequest request = new CreateCampaignRequest();
+        request.setCampaignCode("SUMMER2027");
+        request.setCampaignName("Summer Sale");
+        request.setPromoCode("SUMMER20");
+        request.setDescription("Summer promotional campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(1L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        OfferVersion offerVersion = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(offerVersion)
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         CampaignResponse expected = CampaignResponse.builder()
                 .campaignCode("SUMMER2027")
                 .promoCode("SUMMER20")
@@ -113,7 +143,15 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CreateCampaignRequest request = validCreateRequest();
+        CreateCampaignRequest request = new CreateCampaignRequest();
+        request.setCampaignCode("SUMMER2027");
+        request.setCampaignName("Summer Sale");
+        request.setPromoCode("SUMMER20");
+        request.setDescription("Summer promotional campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(1L);
         request.setEndAt(request.getStartAt());
 
         // ACT
@@ -132,7 +170,15 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CreateCampaignRequest request = validCreateRequest();
+        CreateCampaignRequest request = new CreateCampaignRequest();
+        request.setCampaignCode("SUMMER2027");
+        request.setCampaignName("Summer Sale");
+        request.setPromoCode("SUMMER20");
+        request.setDescription("Summer promotional campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(1L);
         when(campaignRepository.existsByCampaignCode("SUMMER2027")).thenReturn(true);
 
         // ACT
@@ -153,7 +199,15 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CreateCampaignRequest request = validCreateRequest();
+        CreateCampaignRequest request = new CreateCampaignRequest();
+        request.setCampaignCode("SUMMER2027");
+        request.setCampaignName("Summer Sale");
+        request.setPromoCode("SUMMER20");
+        request.setDescription("Summer promotional campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(1L);
         when(campaignRepository.existsByCampaignCode("SUMMER2027")).thenReturn(false);
         when(campaignRepository.existsByPromoCode("SUMMER20")).thenReturn(true);
 
@@ -174,7 +228,15 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CreateCampaignRequest request = validCreateRequest();
+        CreateCampaignRequest request = new CreateCampaignRequest();
+        request.setCampaignCode("SUMMER2027");
+        request.setCampaignName("Summer Sale");
+        request.setPromoCode("SUMMER20");
+        request.setDescription("Summer promotional campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(1L);
         when(campaignRepository.existsByCampaignCode("SUMMER2027")).thenReturn(false);
         when(campaignRepository.existsByPromoCode("SUMMER20")).thenReturn(false);
         when(offerRepository.findById(1L)).thenReturn(Optional.empty());
@@ -196,8 +258,20 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CreateCampaignRequest request = validCreateRequest();
-        Offer inactiveOffer = offer(OfferStatus.INACTIVE);
+        CreateCampaignRequest request = new CreateCampaignRequest();
+        request.setCampaignCode("SUMMER2027");
+        request.setCampaignName("Summer Sale");
+        request.setPromoCode("SUMMER20");
+        request.setDescription("Summer promotional campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(1L);
+        Offer inactiveOffer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.INACTIVE)
+                .build();
 
         when(campaignRepository.existsByCampaignCode("SUMMER2027")).thenReturn(false);
         when(campaignRepository.existsByPromoCode("SUMMER20")).thenReturn(false);
@@ -219,8 +293,20 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CreateCampaignRequest request = validCreateRequest();
-        Offer offer = offer(OfferStatus.ACTIVE);
+        CreateCampaignRequest request = new CreateCampaignRequest();
+        request.setCampaignCode("SUMMER2027");
+        request.setCampaignName("Summer Sale");
+        request.setPromoCode("SUMMER20");
+        request.setDescription("Summer promotional campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(1L);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build();
 
         when(campaignRepository.existsByCampaignCode("SUMMER2027")).thenReturn(false);
         when(campaignRepository.existsByPromoCode("SUMMER20")).thenReturn(false);
@@ -254,7 +340,29 @@ class CampaignServiceImplTest {
         filters.setStatus(CampaignStatus.ACTIVE);
         filters.setCampaignName("Summer");
 
-        Campaign campaign = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         Page<Campaign> entityPage = new PageImpl<>(List.of(campaign), pageable, 1);
         CampaignResponse response = CampaignResponse.builder()
                 .campaignCode("SUMMER2027").build();
@@ -309,7 +417,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         CampaignResponse response = CampaignResponse.builder().campaignCode("SUMMER2027").build();
 
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
@@ -353,11 +483,41 @@ class CampaignServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE);
-        OfferVersion offerVersion = offerVersion(offer, 2L);
-        Campaign existing = campaign(CampaignStatus.DRAFT, offerVersion);
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        OfferVersion offerVersion = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        Campaign existing = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(offerVersion)
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         existing.setVersion(0L);
-        UpdateCampaignRequest request = validUpdateRequest();
+        UpdateCampaignRequest request = new UpdateCampaignRequest();
+        request.setVersion(0L);
+        request.setCampaignName("Updated Summer Sale");
+        request.setPromoCode("SUMMER25");
+        request.setDescription("Updated summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(2L);
         CampaignResponse expected = CampaignResponse.builder()
                 .campaignCode("SUMMER2027")
                 .campaignName("Updated Summer Sale")
@@ -392,8 +552,18 @@ class CampaignServiceImplTest {
 
         when(campaignRepository.findByCampaignCode("UNKNOWN")).thenReturn(Optional.empty());
 
+        UpdateCampaignRequest request = new UpdateCampaignRequest();
+        request.setVersion(0L);
+        request.setCampaignName("Updated Summer Sale");
+        request.setPromoCode("SUMMER25");
+        request.setDescription("Updated summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(2L);
+
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("UNKNOWN", validUpdateRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("UNKNOWN", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
@@ -407,12 +577,44 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign active = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign active = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(active));
 
+        UpdateCampaignRequest request = new UpdateCampaignRequest();
+        request.setVersion(0L);
+        request.setCampaignName("Updated Summer Sale");
+        request.setPromoCode("SUMMER25");
+        request.setDescription("Updated summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(2L);
+
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("SUMMER2027", validUpdateRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("SUMMER2027", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(IllegalStateException.class);
@@ -427,9 +629,39 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign draft = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign draft = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         draft.setVersion(4L);
-        UpdateCampaignRequest request = validUpdateRequest();
+        UpdateCampaignRequest request = new UpdateCampaignRequest();
+        request.setVersion(0L);
+        request.setCampaignName("Updated Summer Sale");
+        request.setPromoCode("SUMMER25");
+        request.setDescription("Updated summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(2L);
         request.setVersion(3L);
 
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
@@ -451,9 +683,39 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign draft = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign draft = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         draft.setVersion(0L);
-        UpdateCampaignRequest request = validUpdateRequest();
+        UpdateCampaignRequest request = new UpdateCampaignRequest();
+        request.setVersion(0L);
+        request.setCampaignName("Updated Summer Sale");
+        request.setPromoCode("SUMMER25");
+        request.setDescription("Updated summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(2L);
         request.setEndAt(request.getStartAt());
 
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
@@ -475,7 +737,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign draft = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign draft = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         draft.setVersion(0L);
 
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
@@ -483,8 +767,18 @@ class CampaignServiceImplTest {
         when(campaignRepository.existsByPromoCodeAndCampaignCodeNot("SUMMER25", "SUMMER2027"))
                 .thenReturn(true);
 
+        UpdateCampaignRequest request = new UpdateCampaignRequest();
+        request.setVersion(0L);
+        request.setCampaignName("Updated Summer Sale");
+        request.setPromoCode("SUMMER25");
+        request.setDescription("Updated summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(2L);
+
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("SUMMER2027", validUpdateRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("SUMMER2027", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
@@ -499,17 +793,53 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign draft = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign draft = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         draft.setVersion(0L);
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(draft));
         when(campaignRepository.existsByPromoCodeAndCampaignCodeNot("SUMMER25", "SUMMER2027"))
                 .thenReturn(false);
         when(offerRepository.findById(1L))
-                .thenReturn(Optional.of(offer(OfferStatus.INACTIVE)));
+                .thenReturn(Optional.of(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.INACTIVE)
+                .build()));
+
+        UpdateCampaignRequest request = new UpdateCampaignRequest();
+        request.setVersion(0L);
+        request.setCampaignName("Updated Summer Sale");
+        request.setPromoCode("SUMMER25");
+        request.setDescription("Updated summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
+        request.setOfferId(1L);
+        request.setOfferVersionNumber(2L);
 
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("SUMMER2027", validUpdateRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.updateCampaign("SUMMER2027", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(IllegalStateException.class);
@@ -528,7 +858,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         campaign.setEndAt(LocalDateTime.now(ZoneOffset.UTC).plusDays(5));
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(campaign));
@@ -551,7 +903,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(campaign));
 
@@ -571,7 +945,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.EXPIRED, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.EXPIRED)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(campaign));
 
@@ -590,7 +986,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.INACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.INACTIVE)
+                .version(0L)
+                .build();
         campaign.setEndAt(LocalDateTime.now(ZoneOffset.UTC).minusSeconds(1));
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(campaign));
@@ -632,7 +1050,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(campaign));
         when(campaignRepository.saveAndFlush(campaign)).thenReturn(campaign);
@@ -654,7 +1094,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027"))
                 .thenReturn(Optional.of(campaign));
 
@@ -696,10 +1158,38 @@ class CampaignServiceImplTest {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE
 
-        Offer offer = offer(OfferStatus.ACTIVE);
-        OfferVersion sourceVersion = offerVersion(offer, 2L);
-        Campaign source = campaign(CampaignStatus.ACTIVE, sourceVersion);
-        CloneCampaignRequest request = validCloneRequest();
+        Offer offer = Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build();
+        OfferVersion sourceVersion = OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build();
+        Campaign source = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(sourceVersion)
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
+        CloneCampaignRequest request = new CloneCampaignRequest();
+        request.setCampaignCode("SUMMER2028");
+        request.setCampaignName("Summer Sale 2028");
+        request.setPromoCode("SUMMER28");
+        request.setDescription("Cloned summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 6, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 6, 30, 23, 59));
         CampaignResponse response = CampaignResponse.builder()
                 .campaignCode("SUMMER2028")
                 .status(CampaignStatus.DRAFT)
@@ -735,8 +1225,16 @@ class CampaignServiceImplTest {
 
         when(campaignRepository.findByCampaignCode("UNKNOWN")).thenReturn(Optional.empty());
 
+        CloneCampaignRequest request = new CloneCampaignRequest();
+        request.setCampaignCode("SUMMER2028");
+        request.setCampaignName("Summer Sale 2028");
+        request.setPromoCode("SUMMER28");
+        request.setDescription("Cloned summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 6, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 6, 30, 23, 59));
+
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("UNKNOWN", validCloneRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("UNKNOWN", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(ResourceNotFoundException.class);
@@ -750,9 +1248,37 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        CloneCampaignRequest request = validCloneRequest();
+        CloneCampaignRequest request = new CloneCampaignRequest();
+        request.setCampaignCode("SUMMER2028");
+        request.setCampaignName("Summer Sale 2028");
+        request.setPromoCode("SUMMER28");
+        request.setDescription("Cloned summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 6, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 6, 30, 23, 59));
         request.setEndAt(request.getStartAt());
-        Campaign source = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign source = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027")).thenReturn(Optional.of(source));
 
         // ACT
@@ -771,12 +1297,42 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign source = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign source = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027")).thenReturn(Optional.of(source));
         when(campaignRepository.existsByCampaignCode("SUMMER2028")).thenReturn(true);
 
+        CloneCampaignRequest request = new CloneCampaignRequest();
+        request.setCampaignCode("SUMMER2028");
+        request.setCampaignName("Summer Sale 2028");
+        request.setPromoCode("SUMMER28");
+        request.setDescription("Cloned summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 6, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 6, 30, 23, 59));
+
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("SUMMER2027", validCloneRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("SUMMER2027", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
@@ -791,13 +1347,43 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign source = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign source = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027")).thenReturn(Optional.of(source));
         when(campaignRepository.existsByCampaignCode("SUMMER2028")).thenReturn(false);
         when(campaignRepository.existsByPromoCode("SUMMER28")).thenReturn(true);
 
+        CloneCampaignRequest request = new CloneCampaignRequest();
+        request.setCampaignCode("SUMMER2028");
+        request.setCampaignName("Summer Sale 2028");
+        request.setPromoCode("SUMMER28");
+        request.setDescription("Cloned summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 6, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 6, 30, 23, 59));
+
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("SUMMER2027", validCloneRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("SUMMER2027", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
@@ -811,13 +1397,43 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign source = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.INACTIVE), 1L));
+        Campaign source = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.INACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         when(campaignRepository.findByCampaignCode("SUMMER2027")).thenReturn(Optional.of(source));
         when(campaignRepository.existsByCampaignCode("SUMMER2028")).thenReturn(false);
         when(campaignRepository.existsByPromoCode("SUMMER28")).thenReturn(false);
 
+        CloneCampaignRequest request = new CloneCampaignRequest();
+        request.setCampaignCode("SUMMER2028");
+        request.setCampaignName("Summer Sale 2028");
+        request.setPromoCode("SUMMER28");
+        request.setDescription("Cloned summer campaign");
+        request.setStartAt(LocalDateTime.of(2030, 6, 1, 0, 0));
+        request.setEndAt(LocalDateTime.of(2030, 6, 30, 23, 59));
+
         // ACT
-        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("SUMMER2027", validCloneRequest()));
+        Throwable thrown = catchThrowable(() -> campaignService.cloneCampaign("SUMMER2027", request));
 
         // ASSERT
         assertThat(thrown).isInstanceOf(IllegalStateException.class);
@@ -837,7 +1453,29 @@ class CampaignServiceImplTest {
         // ARRANGE
 
         Pageable pageable = PageRequest.of(0, 10);
-        Campaign campaign = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         Page<Campaign> entityPage = new PageImpl<>(List.of(campaign), pageable, 1);
         CampaignResponse response = CampaignResponse.builder().status(CampaignStatus.ACTIVE).build();
 
@@ -885,7 +1523,29 @@ class CampaignServiceImplTest {
         // ARRANGE
 
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        Campaign campaign = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         campaign.setStartAt(now.minusDays(1));
         campaign.setEndAt(now.plusDays(1));
         CampaignResponse response = CampaignResponse.builder().campaignCode("SUMMER2027").build();
@@ -924,7 +1584,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.INACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.INACTIVE)
+                .version(0L)
+                .build();
         campaign.setStartAt(LocalDateTime.now(ZoneOffset.UTC).minusDays(1));
         campaign.setEndAt(LocalDateTime.now(ZoneOffset.UTC).plusDays(1));
         when(campaignRepository.findByCampaignCode("SUMMER2027")).thenReturn(Optional.of(campaign));
@@ -949,7 +1631,29 @@ class CampaignServiceImplTest {
         // ARRANGE
 
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        Campaign campaign = campaign(CampaignStatus.ACTIVE, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build();
         campaign.setStartAt(now.minusDays(1));
         campaign.setEndAt(now.plusDays(1));
         CampaignPromotionDetailsResponse response = CampaignPromotionDetailsResponse.builder()
@@ -993,7 +1697,29 @@ class CampaignServiceImplTest {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST (expected rejection or exception)
         // ARRANGE
 
-        Campaign campaign = campaign(CampaignStatus.DRAFT, offerVersion(offer(OfferStatus.ACTIVE), 1L));
+        Campaign campaign = Campaign.builder()
+                .campaignCode("SUMMER2027")
+                .campaignName("Summer Sale")
+                .promoCode("SUMMER20")
+                .description("Campaign test data")
+                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
+                .offerVersion(OfferVersion.builder()
+                .offer(Offer.builder()
+                .offerCode("SUMMER-OFFER")
+                .offerName("Summer Discount")
+                .status(OfferStatus.ACTIVE)
+                .build())
+                .versionNumber(1L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500"))
+                .maximumDiscountAmount(new BigDecimal("200"))
+                .build())
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build();
         campaign.setStartAt(LocalDateTime.now(ZoneOffset.UTC).minusDays(1));
         campaign.setEndAt(LocalDateTime.now(ZoneOffset.UTC).plusDays(1));
         when(campaignRepository.findByPromoCode("SUMMER20")).thenReturn(Optional.of(campaign));
@@ -1008,78 +1734,4 @@ class CampaignServiceImplTest {
         verifyNoInteractions(campaignMapper);
     }
 
-    // -------------------------------------------------------------------------
-    // TEST DATA HELPERS
-    // -------------------------------------------------------------------------
-
-    private static CreateCampaignRequest validCreateRequest() {
-        CreateCampaignRequest request = new CreateCampaignRequest();
-        request.setCampaignCode("SUMMER2027");
-        request.setCampaignName("Summer Sale");
-        request.setPromoCode("SUMMER20");
-        request.setDescription("Summer promotional campaign");
-        request.setStartAt(LocalDateTime.of(2030, 1, 1, 0, 0));
-        request.setEndAt(LocalDateTime.of(2030, 1, 31, 23, 59));
-        request.setOfferId(1L);
-        request.setOfferVersionNumber(1L);
-        return request;
-    }
-
-    private static UpdateCampaignRequest validUpdateRequest() {
-        UpdateCampaignRequest request = new UpdateCampaignRequest();
-        request.setVersion(0L);
-        request.setCampaignName("Updated Summer Sale");
-        request.setPromoCode("SUMMER25");
-        request.setDescription("Updated summer campaign");
-        request.setStartAt(LocalDateTime.of(2030, 1, 5, 0, 0));
-        request.setEndAt(LocalDateTime.of(2030, 2, 5, 23, 59));
-        request.setOfferId(1L);
-        request.setOfferVersionNumber(2L);
-        return request;
-    }
-
-    private static CloneCampaignRequest validCloneRequest() {
-        CloneCampaignRequest request = new CloneCampaignRequest();
-        request.setCampaignCode("SUMMER2028");
-        request.setCampaignName("Summer Sale 2028");
-        request.setPromoCode("SUMMER28");
-        request.setDescription("Cloned summer campaign");
-        request.setStartAt(LocalDateTime.of(2030, 6, 1, 0, 0));
-        request.setEndAt(LocalDateTime.of(2030, 6, 30, 23, 59));
-        return request;
-    }
-
-    private static Offer offer(OfferStatus status) {
-        return Offer.builder()
-                .offerCode("SUMMER-OFFER")
-                .offerName("Summer Discount")
-                .status(status)
-                .build();
-    }
-
-    private static OfferVersion offerVersion(Offer offer, Long versionNumber) {
-        return OfferVersion.builder()
-                .offer(offer)
-                .versionNumber(versionNumber)
-                .offerType(OfferType.PERCENTAGE)
-                .discountValue(new BigDecimal("20"))
-                .currency("INR")
-                .minimumCartValue(new BigDecimal("500"))
-                .maximumDiscountAmount(new BigDecimal("200"))
-                .build();
-    }
-
-    private static Campaign campaign(CampaignStatus status, OfferVersion offerVersion) {
-        return Campaign.builder()
-                .campaignCode("SUMMER2027")
-                .campaignName("Summer Sale")
-                .promoCode("SUMMER20")
-                .description("Campaign test data")
-                .startAt(LocalDateTime.of(2030, 1, 1, 0, 0))
-                .endAt(LocalDateTime.of(2030, 1, 31, 23, 59))
-                .offerVersion(offerVersion)
-                .status(status)
-                .version(0L)
-                .build();
-    }
 }
