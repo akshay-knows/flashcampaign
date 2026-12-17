@@ -4,7 +4,6 @@ import com.flashcampaign.catalog.offer.entity.Offer;
 import com.flashcampaign.catalog.offer.entity.OfferVersion;
 import com.flashcampaign.catalog.offer.enums.OfferStatus;
 import com.flashcampaign.catalog.offer.enums.OfferType;
-import com.flashcampaign.catalog.offer.repository.OfferRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
