@@ -30,16 +30,58 @@ class OfferVersionRepositoryTest {
 
     @Test
     void findAllByOfferIdOrderByVersionNumberDesc_shouldReturnVersionsInDescendingOrder() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        Offer offer = persistOffer("ORDERED");
-        persistVersion(offer, 1L);
-        persistVersion(offer, 3L);
-        persistVersion(offer, 2L);
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-ORDERED")
+                .offerName("Offer for ordered versions")
+                .status(OfferStatus.ACTIVE)
+                .build());
 
-        // A version belonging to another offer must not appear in the result.
-        Offer anotherOffer = persistOffer("OTHER");
-        persistVersion(anotherOffer, 1L);
+        offerVersionRepository.saveAllAndFlush(List.of(
+                OfferVersion.builder()
+                        .offer(offer)
+                        .versionNumber(1L)
+                        .offerType(OfferType.FLAT)
+                        .discountValue(new BigDecimal("10.0000"))
+                        .currency("INR")
+                        .minimumCartValue(new BigDecimal("100.0000"))
+                        .maximumDiscountAmount(new BigDecimal("50.0000"))
+                        .build(),
+                OfferVersion.builder()
+                        .offer(offer)
+                        .versionNumber(3L)
+                        .offerType(OfferType.PERCENTAGE)
+                        .discountValue(new BigDecimal("20.0000"))
+                        .currency("INR")
+                        .minimumCartValue(new BigDecimal("200.0000"))
+                        .maximumDiscountAmount(new BigDecimal("100.0000"))
+                        .build(),
+                OfferVersion.builder()
+                        .offer(offer)
+                        .versionNumber(2L)
+                        .offerType(OfferType.FLAT)
+                        .discountValue(new BigDecimal("15.0000"))
+                        .currency("INR")
+                        .minimumCartValue(new BigDecimal("150.0000"))
+                        .maximumDiscountAmount(new BigDecimal("75.0000"))
+                        .build()
+        ));
+
+        Offer anotherOffer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-OTHER")
+                .offerName("Another offer")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(anotherOffer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("5.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("25.0000"))
+                .build());
 
         // ACT
         List<OfferVersion> result =
@@ -53,15 +95,16 @@ class OfferVersionRepositoryTest {
 
     @Test
     void findAllByOfferIdOrderByVersionNumberDesc_shouldReturnEmptyList_whenOfferHasNoVersions() {
-        // TEST TYPE: EDGE-CASE REPOSITORY TEST
         // ARRANGE
-        Offer offerWithoutVersions = persistOffer("NO-VERSIONS");
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-NO-VERSIONS")
+                .offerName("Offer without versions")
+                .status(OfferStatus.ACTIVE)
+                .build());
 
         // ACT
         List<OfferVersion> result =
-                offerVersionRepository.findAllByOfferIdOrderByVersionNumberDesc(
-                        offerWithoutVersions.getId()
-                );
+                offerVersionRepository.findAllByOfferIdOrderByVersionNumberDesc(offer.getId());
 
         // ASSERT
         assertThat(result).isEmpty();
@@ -73,10 +116,22 @@ class OfferVersionRepositoryTest {
 
     @Test
     void findByOfferIdAndVersionNumber_shouldReturnVersion_whenItExists() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        Offer offer = persistOffer("FIND-VERSION");
-        OfferVersion savedVersion = persistVersion(offer, 2L);
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-FIND-VERSION")
+                .offerName("Offer for version lookup")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion savedVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(2L)
+                .offerType(OfferType.PERCENTAGE)
+                .discountValue(new BigDecimal("20.0000"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("500.0000"))
+                .maximumDiscountAmount(new BigDecimal("200.0000"))
+                .build());
 
         // ACT
         var result = offerVersionRepository.findByOfferIdAndVersionNumber(
@@ -92,10 +147,22 @@ class OfferVersionRepositoryTest {
 
     @Test
     void findByOfferIdAndVersionNumber_shouldReturnEmpty_whenVersionDoesNotExist() {
-        // TEST TYPE: NEGATIVE REPOSITORY TEST
         // ARRANGE
-        Offer offer = persistOffer("MISSING-VERSION");
-        persistVersion(offer, 1L);
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-MISSING-VERSION")
+                .offerName("Offer for missing version test")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
 
         // ACT
         var result = offerVersionRepository.findByOfferIdAndVersionNumber(
@@ -113,17 +180,46 @@ class OfferVersionRepositoryTest {
 
     @Test
     void findTopByOfferIdOrderByVersionNumberDesc_shouldReturnLatestVersion() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        Offer offer = persistOffer("LATEST");
-        persistVersion(offer, 1L);
-        persistVersion(offer, 4L);
-        persistVersion(offer, 2L);
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-LATEST")
+                .offerName("Offer for latest version test")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        offerVersionRepository.saveAllAndFlush(List.of(
+                OfferVersion.builder()
+                        .offer(offer)
+                        .versionNumber(1L)
+                        .offerType(OfferType.FLAT)
+                        .discountValue(new BigDecimal("10.0000"))
+                        .currency("INR")
+                        .minimumCartValue(BigDecimal.ZERO)
+                        .maximumDiscountAmount(new BigDecimal("50.0000"))
+                        .build(),
+                OfferVersion.builder()
+                        .offer(offer)
+                        .versionNumber(4L)
+                        .offerType(OfferType.PERCENTAGE)
+                        .discountValue(new BigDecimal("20.0000"))
+                        .currency("INR")
+                        .minimumCartValue(new BigDecimal("200.0000"))
+                        .maximumDiscountAmount(new BigDecimal("100.0000"))
+                        .build(),
+                OfferVersion.builder()
+                        .offer(offer)
+                        .versionNumber(2L)
+                        .offerType(OfferType.FLAT)
+                        .discountValue(new BigDecimal("15.0000"))
+                        .currency("INR")
+                        .minimumCartValue(new BigDecimal("150.0000"))
+                        .maximumDiscountAmount(new BigDecimal("75.0000"))
+                        .build()
+        ));
 
         // ACT
-        var result = offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(
-                offer.getId()
-        );
+        var result =
+                offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(offer.getId());
 
         // ASSERT
         assertThat(result).isPresent();
@@ -132,14 +228,16 @@ class OfferVersionRepositoryTest {
 
     @Test
     void findTopByOfferIdOrderByVersionNumberDesc_shouldReturnEmpty_whenOfferHasNoVersions() {
-        // TEST TYPE: EDGE-CASE REPOSITORY TEST
         // ARRANGE
-        Offer offer = persistOffer("NO-LATEST");
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-NO-LATEST")
+                .offerName("Offer without a latest version")
+                .status(OfferStatus.ACTIVE)
+                .build());
 
         // ACT
-        var result = offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(
-                offer.getId()
-        );
+        var result =
+                offerVersionRepository.findTopByOfferIdOrderByVersionNumberDesc(offer.getId());
 
         // ASSERT
         assertThat(result).isEmpty();
@@ -151,10 +249,22 @@ class OfferVersionRepositoryTest {
 
     @Test
     void existsByOfferIdAndVersionNumber_shouldReturnTrueForExistingVersionAndFalseForMissingVersion() {
-        // TEST TYPE: PRIMARY + NEGATIVE REPOSITORY TEST
         // ARRANGE
-        Offer offer = persistOffer("EXISTS-VERSION");
-        persistVersion(offer, 5L);
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-EXISTS-VERSION")
+                .offerName("Offer for version existence test")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(5L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("15.0000"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("250.0000"))
+                .maximumDiscountAmount(new BigDecimal("75.0000"))
+                .build());
 
         // ACT
         boolean exists = offerVersionRepository.existsByOfferIdAndVersionNumber(
@@ -169,34 +279,5 @@ class OfferVersionRepositoryTest {
         // ASSERT
         assertThat(exists).isTrue();
         assertThat(doesNotExist).isFalse();
-    }
-
-    // -------------------------------------------------------------------------
-    // TEST DATA HELPERS
-    // -------------------------------------------------------------------------
-
-    private Offer persistOffer(String suffix) {
-        Offer offer = Offer.builder()
-                .offerCode("OFFER-" + suffix)
-                .offerName("Offer " + suffix)
-                .description("Repository test offer")
-                .status(OfferStatus.ACTIVE)
-                .build();
-
-        return offerRepository.saveAndFlush(offer);
-    }
-
-    private OfferVersion persistVersion(Offer offer, Long versionNumber) {
-        OfferVersion offerVersion = OfferVersion.builder()
-                .offer(offer)
-                .versionNumber(versionNumber)
-                .offerType(OfferType.FLAT)
-                .discountValue(new BigDecimal("15.0000"))
-                .currency("INR")
-                .minimumCartValue(new BigDecimal("250.0000"))
-                .maximumDiscountAmount(new BigDecimal("75.0000"))
-                .build();
-
-        return offerVersionRepository.saveAndFlush(offerVersion);
     }
 }
