@@ -8,7 +8,8 @@ import com.flashcampaign.catalog.offer.entity.Offer;
 import com.flashcampaign.catalog.offer.entity.OfferVersion;
 import com.flashcampaign.catalog.offer.enums.OfferStatus;
 import com.flashcampaign.catalog.offer.enums.OfferType;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import com.flashcampaign.catalog.offer.repository.OfferRepository;
+import com.flashcampaign.catalog.offer.repository.OfferVersionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -30,7 +31,10 @@ class CampaignRepositoryTest {
     private CampaignRepository campaignRepository;
 
     @Autowired
-    private TestEntityManager entityManager;
+    private OfferRepository offerRepository;
+
+    @Autowired
+    private OfferVersionRepository offerVersionRepository;
 
     // -------------------------------------------------------------------------
     // FIND BY CAMPAIGN CODE
@@ -449,7 +453,7 @@ class CampaignRepositoryTest {
             LocalDateTime startAt,
             LocalDateTime endAt
     ) {
-        Offer offer = entityManager.persistAndFlush(
+        Offer offer = offerRepository.saveAndFlush(
                 Offer.builder()
                         .offerCode("OFFER-" + suffix)
                         .offerName("Offer for " + suffix)
@@ -458,7 +462,7 @@ class CampaignRepositoryTest {
                         .build()
         );
 
-        OfferVersion offerVersion = entityManager.persistAndFlush(
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(
                 OfferVersion.builder()
                         .offer(offer)
                         .versionNumber(1L)
@@ -482,7 +486,7 @@ class CampaignRepositoryTest {
                 .version(0L)
                 .build();
 
-        return entityManager.persistAndFlush(campaign);
+        return campaignRepository.saveAndFlush(campaign);
     }
 
     private static LocalDateTime date(int year, int month, int day) {
