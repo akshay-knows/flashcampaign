@@ -8,7 +8,7 @@ import com.flashcampaign.catalog.offer.entity.Offer;
 import com.flashcampaign.catalog.offer.entity.OfferVersion;
 import com.flashcampaign.catalog.offer.enums.OfferStatus;
 import com.flashcampaign.catalog.offer.enums.OfferType;
-import jakarta.persistence.EntityManager;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -30,7 +30,7 @@ class CampaignRepositoryTest {
     private CampaignRepository campaignRepository;
 
     @Autowired
-    private EntityManager entityManager;
+    private TestEntityManager entityManager;
 
     // -------------------------------------------------------------------------
     // FIND BY CAMPAIGN CODE
