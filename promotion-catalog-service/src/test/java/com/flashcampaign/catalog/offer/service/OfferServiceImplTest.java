@@ -340,7 +340,8 @@ class OfferServiceImplTest {
     
 
         // VERIFY
-        // No additional interaction verification is needed for this result-focused test.}
+        // No additional interaction verification is needed for this result-focused test.
+    }
 
     @Test
     void getOfferVersions_shouldReturnEmptyList_whenOfferHasNoVersions() {

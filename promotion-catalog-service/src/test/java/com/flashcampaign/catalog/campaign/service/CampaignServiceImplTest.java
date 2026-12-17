@@ -1,5 +1,6 @@
 package com.flashcampaign.catalog.campaign.service;
 
+
 import com.flashcampaign.catalog.campaign.dto.request.CampaignFilterRequest;
 import com.flashcampaign.catalog.campaign.dto.request.CloneCampaignRequest;
 import com.flashcampaign.catalog.campaign.dto.request.CreateCampaignRequest;
@@ -17,9 +18,8 @@ import com.flashcampaign.catalog.offer.enums.OfferStatus;
 import com.flashcampaign.catalog.offer.enums.OfferType;
 import com.flashcampaign.catalog.offer.repository.OfferRepository;
 import com.flashcampaign.catalog.offer.repository.OfferVersionRepository;
-
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -42,7 +42,10 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CampaignServiceImplTest {
@@ -268,6 +271,7 @@ class CampaignServiceImplTest {
         assertThat(result.getContent()).containsExactly(response);
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getNumber()).isZero();
+
         // VERIFY
         verify(campaignRepository).findAll(
                 org.mockito.ArgumentMatchers.<Specification<Campaign>>any(), eq(pageable));
@@ -337,6 +341,7 @@ class CampaignServiceImplTest {
 
         // VERIFY
         verifyNoInteractions(campaignMapper);
+
     }
 
     // -------------------------------------------------------------------------
@@ -615,7 +620,8 @@ class CampaignServiceImplTest {
     
 
         // VERIFY
-        // No additional interaction verification is needed for this result-focused test.}
+        // No additional interaction verification is needed for this result-focused test.
+    }
 
     // -------------------------------------------------------------------------
     // DEACTIVATE CAMPAIGN
@@ -678,7 +684,8 @@ class CampaignServiceImplTest {
     
 
         // VERIFY
-        // No additional interaction verification is needed for this result-focused test.}
+        // No additional interaction verification is needed for this result-focused test.
+    }
 
     // -------------------------------------------------------------------------
     // CLONE CAMPAIGN
