@@ -5,7 +5,6 @@ import com.flashcampaign.catalog.offer.enums.OfferStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,8 +16,7 @@ class OfferRepositoryTest {
     @Autowired
     private OfferRepository offerRepository;
 
-    @Autowired
-    private TestEntityManager entityManager;
+
 
     // -------------------------------------------------------------------------
     // FIND BY OFFER CODE
@@ -84,6 +82,6 @@ class OfferRepositoryTest {
                 .status(status)
                 .build();
 
-        return entityManager.persistAndFlush(offer);
+        return offerRepository.saveAndFlush(offer);
     }
 }
