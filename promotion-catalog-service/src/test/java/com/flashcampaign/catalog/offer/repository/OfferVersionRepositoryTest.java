@@ -4,10 +4,10 @@ import com.flashcampaign.catalog.offer.entity.Offer;
 import com.flashcampaign.catalog.offer.entity.OfferVersion;
 import com.flashcampaign.catalog.offer.enums.OfferStatus;
 import com.flashcampaign.catalog.offer.enums.OfferType;
+import com.flashcampaign.catalog.offer.repository.OfferRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
@@ -23,7 +23,7 @@ class OfferVersionRepositoryTest {
     private OfferVersionRepository offerVersionRepository;
 
     @Autowired
-    private TestEntityManager entityManager;
+    private OfferRepository offerRepository;
 
     // -------------------------------------------------------------------------
     // FIND ALL VERSIONS FOR AN OFFER, ORDERED BY VERSION DESCENDING
@@ -184,7 +184,7 @@ class OfferVersionRepositoryTest {
                 .status(OfferStatus.ACTIVE)
                 .build();
 
-        return entityManager.persistAndFlush(offer);
+        return offerRepository.saveAndFlush(offer);
     }
 
     private OfferVersion persistVersion(Offer offer, Long versionNumber) {
@@ -198,6 +198,6 @@ class OfferVersionRepositoryTest {
                 .maximumDiscountAmount(new BigDecimal("75.0000"))
                 .build();
 
-        return entityManager.persistAndFlush(offerVersion);
+        return offerVersionRepository.saveAndFlush(offerVersion);
     }
 }
