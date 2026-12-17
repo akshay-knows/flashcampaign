@@ -20,6 +20,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,28 +43,46 @@ class CampaignRepositoryTest {
 
     @Test
     void findByCampaignCode_shouldReturnCampaign_whenCampaignExists() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        Campaign savedCampaign = persistCampaign(
-                "FIND-CODE",
-                "Summer Sale",
-                CampaignStatus.DRAFT,
-                date(2027, 6, 1),
-                date(2027, 6, 30)
-        );
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-FIND-CODE")
+                .offerName("Offer for campaign lookup")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("100.0000"))
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        Campaign campaign = campaignRepository.saveAndFlush(Campaign.builder()
+                .campaignCode("CAM-FIND-CODE")
+                .campaignName("Summer Sale")
+                .promoCode("PROMO-FIND-CODE")
+                .description("Campaign repository test")
+                .startAt(LocalDateTime.of(2027, 6, 1, 0, 0))
+                .endAt(LocalDateTime.of(2027, 6, 30, 23, 59))
+                .offerVersion(offerVersion)
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build());
 
         // ACT
         var result = campaignRepository.findByCampaignCode("CAM-FIND-CODE");
 
         // ASSERT
         assertThat(result).isPresent();
-        assertThat(result.get().getId()).isEqualTo(savedCampaign.getId());
+        assertThat(result.get().getId()).isEqualTo(campaign.getId());
         assertThat(result.get().getCampaignName()).isEqualTo("Summer Sale");
     }
 
     @Test
     void findByCampaignCode_shouldReturnEmpty_whenCampaignDoesNotExist() {
-        // TEST TYPE: NEGATIVE REPOSITORY TEST
         // ARRANGE
         String unknownCampaignCode = "CAM-UNKNOWN";
 
@@ -80,28 +99,46 @@ class CampaignRepositoryTest {
 
     @Test
     void findByPromoCode_shouldReturnCampaign_whenPromoCodeExists() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        Campaign savedCampaign = persistCampaign(
-                "FIND-PROMO",
-                "Winter Sale",
-                CampaignStatus.ACTIVE,
-                date(2027, 12, 1),
-                date(2027, 12, 31)
-        );
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-FIND-PROMO")
+                .offerName("Offer for promo lookup")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("15.0000"))
+                .currency("INR")
+                .minimumCartValue(new BigDecimal("200.0000"))
+                .maximumDiscountAmount(new BigDecimal("75.0000"))
+                .build());
+
+        Campaign campaign = campaignRepository.saveAndFlush(Campaign.builder()
+                .campaignCode("CAM-FIND-PROMO")
+                .campaignName("Winter Sale")
+                .promoCode("PROMO-FIND-PROMO")
+                .description("Campaign repository test")
+                .startAt(LocalDateTime.of(2027, 12, 1, 0, 0))
+                .endAt(LocalDateTime.of(2027, 12, 31, 23, 59))
+                .offerVersion(offerVersion)
+                .status(CampaignStatus.ACTIVE)
+                .version(0L)
+                .build());
 
         // ACT
         var result = campaignRepository.findByPromoCode("PROMO-FIND-PROMO");
 
         // ASSERT
         assertThat(result).isPresent();
-        assertThat(result.get().getId()).isEqualTo(savedCampaign.getId());
+        assertThat(result.get().getId()).isEqualTo(campaign.getId());
         assertThat(result.get().getCampaignCode()).isEqualTo("CAM-FIND-PROMO");
     }
 
     @Test
     void findByPromoCode_shouldReturnEmpty_whenPromoCodeDoesNotExist() {
-        // TEST TYPE: NEGATIVE REPOSITORY TEST
         // ARRANGE
         String unknownPromoCode = "PROMO-UNKNOWN";
 
@@ -118,15 +155,33 @@ class CampaignRepositoryTest {
 
     @Test
     void existsByCampaignCode_shouldReturnTrueForExistingCodeAndFalseForUnknownCode() {
-        // TEST TYPE: PRIMARY + NEGATIVE REPOSITORY TEST
         // ARRANGE
-        persistCampaign(
-                "EXISTS-CODE",
-                "Exists Test",
-                CampaignStatus.DRAFT,
-                date(2027, 1, 1),
-                date(2027, 1, 31)
-        );
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-EXISTS-CODE")
+                .offerName("Offer for exists test")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAndFlush(Campaign.builder()
+                .campaignCode("CAM-EXISTS-CODE")
+                .campaignName("Exists Test")
+                .promoCode("PROMO-EXISTS-CODE")
+                .startAt(LocalDateTime.of(2027, 1, 1, 0, 0))
+                .endAt(LocalDateTime.of(2027, 1, 31, 23, 59))
+                .offerVersion(offerVersion)
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build());
 
         // ACT
         boolean exists = campaignRepository.existsByCampaignCode("CAM-EXISTS-CODE");
@@ -139,15 +194,33 @@ class CampaignRepositoryTest {
 
     @Test
     void existsByPromoCode_shouldReturnTrueForExistingCodeAndFalseForUnknownCode() {
-        // TEST TYPE: PRIMARY + NEGATIVE REPOSITORY TEST
         // ARRANGE
-        persistCampaign(
-                "EXISTS-PROMO",
-                "Promo Exists Test",
-                CampaignStatus.DRAFT,
-                date(2027, 2, 1),
-                date(2027, 2, 28)
-        );
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-EXISTS-PROMO")
+                .offerName("Offer for promo exists test")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAndFlush(Campaign.builder()
+                .campaignCode("CAM-EXISTS-PROMO")
+                .campaignName("Promo Exists Test")
+                .promoCode("PROMO-EXISTS-PROMO")
+                .startAt(LocalDateTime.of(2027, 2, 1, 0, 0))
+                .endAt(LocalDateTime.of(2027, 2, 28, 23, 59))
+                .offerVersion(offerVersion)
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build());
 
         // ACT
         boolean exists = campaignRepository.existsByPromoCode("PROMO-EXISTS-PROMO");
@@ -159,34 +232,50 @@ class CampaignRepositoryTest {
     }
 
     @Test
-    void existsByPromoCodeAndCampaignCodeNot_shouldExcludeTheSameCampaign() {
-        // TEST TYPE: EDGE / BUSINESS-RULE REPOSITORY TEST
-        // A campaign must not be considered a duplicate of its own promo code.
-        // The database also has a unique constraint on promo_code, so creating
-        // two different campaigns with the same promo code is intentionally
-        // prevented at the persistence layer.
+    void existsByPromoCodeAndCampaignCodeNot_shouldDetectAnotherCampaignButExcludeSameCampaign() {
         // ARRANGE
-        persistCampaign(
-                "PROMO-SELF",
-                "Self Exclusion Test",
-                CampaignStatus.DRAFT,
-                date(2027, 3, 1),
-                date(2027, 3, 31)
-        );
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-PROMO-EXCLUSION")
+                .offerName("Offer for promo exclusion test")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAndFlush(Campaign.builder()
+                .campaignCode("CAM-PROMO-SELF")
+                .campaignName("Promo Exclusion Test")
+                .promoCode("PROMO-PROMO-SELF")
+                .startAt(LocalDateTime.of(2027, 3, 1, 0, 0))
+                .endAt(LocalDateTime.of(2027, 3, 31, 23, 59))
+                .offerVersion(offerVersion)
+                .status(CampaignStatus.DRAFT)
+                .version(0L)
+                .build());
 
         // ACT
-        boolean conflict = campaignRepository.existsByPromoCodeAndCampaignCodeNot(
-                "PROMO-PROMO-SELF",
-                "CAM-PROMO-SELF"
-        );
-        boolean unknownPromoConflict = campaignRepository.existsByPromoCodeAndCampaignCodeNot(
-                "PROMO-DOES-NOT-EXIST",
-                "CAM-PROMO-SELF"
-        );
+        boolean sameCampaignIsExcluded =
+                campaignRepository.existsByPromoCodeAndCampaignCodeNot(
+                        "PROMO-PROMO-SELF",
+                        "CAM-PROMO-SELF"
+                );
+        boolean anotherCampaignHasThisPromoCode =
+                campaignRepository.existsByPromoCodeAndCampaignCodeNot(
+                        "PROMO-PROMO-SELF",
+                        "CAM-DIFFERENT"
+                );
 
         // ASSERT
-        assertThat(conflict).isFalse();
-        assertThat(unknownPromoConflict).isFalse();
+        assertThat(sameCampaignIsExcluded).isFalse();
+        assertThat(anotherCampaignHasThisPromoCode).isTrue();
     }
 
     // -------------------------------------------------------------------------
@@ -195,14 +284,55 @@ class CampaignRepositoryTest {
 
     @Test
     void findByStatus_shouldReturnOnlyRequestedStatusAndRespectPagination() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        persistCampaign("STATUS-ACTIVE-1", "Active One", CampaignStatus.ACTIVE,
-                date(2027, 4, 1), date(2027, 4, 30));
-        persistCampaign("STATUS-ACTIVE-2", "Active Two", CampaignStatus.ACTIVE,
-                date(2027, 5, 1), date(2027, 5, 31));
-        persistCampaign("STATUS-DRAFT", "Draft One", CampaignStatus.DRAFT,
-                date(2027, 6, 1), date(2027, 6, 30));
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-STATUS-PAGE")
+                .offerName("Offer for status pagination")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-STATUS-ACTIVE-1")
+                        .campaignName("Active One")
+                        .promoCode("PROMO-STATUS-ACTIVE-1")
+                        .startAt(LocalDateTime.of(2027, 4, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 4, 30, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-STATUS-ACTIVE-2")
+                        .campaignName("Active Two")
+                        .promoCode("PROMO-STATUS-ACTIVE-2")
+                        .startAt(LocalDateTime.of(2027, 5, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 5, 31, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-STATUS-DRAFT")
+                        .campaignName("Draft One")
+                        .promoCode("PROMO-STATUS-DRAFT")
+                        .startAt(LocalDateTime.of(2027, 6, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 6, 30, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.DRAFT)
+                        .version(0L)
+                        .build()
+        ));
 
         // ACT
         Page<Campaign> result = campaignRepository.findByStatus(
@@ -226,32 +356,87 @@ class CampaignRepositoryTest {
 
     @Test
     void findByStatusAndStartAtLessThanEqualAndEndAtGreaterThanEqual_shouldIncludeTimeBoundaries() {
-        // TEST TYPE: PRIMARY + EDGE-CASE REPOSITORY TEST
         // ARRANGE
         LocalDateTime now = LocalDateTime.of(2027, 6, 15, 12, 0);
 
-        // Start boundary is inclusive: startAt == now.
-        persistCampaign("WINDOW-START-BOUNDARY", "Starts Now", CampaignStatus.ACTIVE,
-                now, now.plusHours(2));
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-ACTIVE-WINDOW")
+                .offerName("Offer for active window")
+                .status(OfferStatus.ACTIVE)
+                .build());
 
-        // End boundary is inclusive: endAt == now.
-        persistCampaign("WINDOW-END-BOUNDARY", "Ends Now", CampaignStatus.ACTIVE,
-                now.minusHours(2), now);
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
 
-        persistCampaign("WINDOW-CURRENT", "Currently Active", CampaignStatus.ACTIVE,
-                now.minusDays(1), now.plusDays(1));
-
-        // Excluded: campaign already ended.
-        persistCampaign("WINDOW-EXPIRED", "Already Ended", CampaignStatus.ACTIVE,
-                now.minusDays(2), now.minusSeconds(1));
-
-        // Excluded: campaign has not started.
-        persistCampaign("WINDOW-FUTURE", "Starts Later", CampaignStatus.ACTIVE,
-                now.plusSeconds(1), now.plusDays(1));
-
-        // Excluded: status is not ACTIVE, even though dates contain now.
-        persistCampaign("WINDOW-DRAFT", "Draft Campaign", CampaignStatus.DRAFT,
-                now.minusDays(1), now.plusDays(1));
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-WINDOW-START-BOUNDARY")
+                        .campaignName("Starts Now")
+                        .promoCode("PROMO-WINDOW-START")
+                        .startAt(now)
+                        .endAt(now.plusHours(2))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-WINDOW-END-BOUNDARY")
+                        .campaignName("Ends Now")
+                        .promoCode("PROMO-WINDOW-END")
+                        .startAt(now.minusHours(2))
+                        .endAt(now)
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-WINDOW-CURRENT")
+                        .campaignName("Currently Active")
+                        .promoCode("PROMO-WINDOW-CURRENT")
+                        .startAt(now.minusDays(1))
+                        .endAt(now.plusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-WINDOW-EXPIRED")
+                        .campaignName("Already Ended")
+                        .promoCode("PROMO-WINDOW-EXPIRED")
+                        .startAt(now.minusDays(2))
+                        .endAt(now.minusSeconds(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-WINDOW-FUTURE")
+                        .campaignName("Starts Later")
+                        .promoCode("PROMO-WINDOW-FUTURE")
+                        .startAt(now.plusSeconds(1))
+                        .endAt(now.plusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-WINDOW-DRAFT")
+                        .campaignName("Draft Campaign")
+                        .promoCode("PROMO-WINDOW-DRAFT")
+                        .startAt(now.minusDays(1))
+                        .endAt(now.plusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.DRAFT)
+                        .version(0L)
+                        .build()
+        ));
 
         // ACT
         Page<Campaign> result =
@@ -274,17 +459,50 @@ class CampaignRepositoryTest {
     }
 
     // -------------------------------------------------------------------------
-    // SPECIFICATION EXECUTOR: NULL / EMPTY FILTERS
+    // SPECIFICATION: NULL FILTERS
     // -------------------------------------------------------------------------
 
     @Test
     void findAllWithSpecification_shouldReturnAllCampaigns_whenFiltersAreNull() {
-        // TEST TYPE: EDGE-CASE REPOSITORY TEST
         // ARRANGE
-        persistCampaign("SPEC-ALL-1", "Summer One", CampaignStatus.ACTIVE,
-                date(2027, 7, 1), date(2027, 7, 31));
-        persistCampaign("SPEC-ALL-2", "Winter One", CampaignStatus.DRAFT,
-                date(2027, 12, 1), date(2027, 12, 31));
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-SPEC-NULL")
+                .offerName("Offer for null specification")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-ALL-1")
+                        .campaignName("Summer One")
+                        .promoCode("PROMO-SPEC-ALL-1")
+                        .startAt(LocalDateTime.of(2027, 7, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 7, 31, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-ALL-2")
+                        .campaignName("Winter One")
+                        .promoCode("PROMO-SPEC-ALL-2")
+                        .startAt(LocalDateTime.of(2027, 12, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 12, 31, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.DRAFT)
+                        .version(0L)
+                        .build()
+        ));
 
         // ACT
         Page<Campaign> result = campaignRepository.findAll(
@@ -297,17 +515,50 @@ class CampaignRepositoryTest {
     }
 
     // -------------------------------------------------------------------------
-    // SPECIFICATION EXECUTOR: INDIVIDUAL FILTERS
+    // SPECIFICATION: INDIVIDUAL FILTERS
     // -------------------------------------------------------------------------
 
     @Test
     void findAllWithSpecification_shouldFilterByStatus() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
-        persistCampaign("SPEC-STATUS-ACTIVE", "Active Campaign", CampaignStatus.ACTIVE,
-                date(2027, 1, 1), date(2027, 1, 31));
-        persistCampaign("SPEC-STATUS-DRAFT", "Draft Campaign", CampaignStatus.DRAFT,
-                date(2027, 2, 1), date(2027, 2, 28));
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-SPEC-STATUS")
+                .offerName("Offer for status filter")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-STATUS-ACTIVE")
+                        .campaignName("Active Campaign")
+                        .promoCode("PROMO-SPEC-STATUS-ACTIVE")
+                        .startAt(LocalDateTime.of(2027, 1, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 1, 31, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-STATUS-DRAFT")
+                        .campaignName("Draft Campaign")
+                        .promoCode("PROMO-SPEC-STATUS-DRAFT")
+                        .startAt(LocalDateTime.of(2027, 2, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 2, 28, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.DRAFT)
+                        .version(0L)
+                        .build()
+        ));
 
         CampaignFilterRequest filters = new CampaignFilterRequest();
         filters.setStatus(CampaignStatus.ACTIVE);
@@ -326,12 +577,45 @@ class CampaignRepositoryTest {
 
     @Test
     void findAllWithSpecification_shouldFilterCampaignNameCaseInsensitively() {
-        // TEST TYPE: PRIMARY + EDGE-CASE REPOSITORY TEST
         // ARRANGE
-        persistCampaign("SPEC-NAME-MATCH", "Summer Clearance Event", CampaignStatus.ACTIVE,
-                date(2027, 3, 1), date(2027, 3, 31));
-        persistCampaign("SPEC-NAME-MISS", "Winter Clearance Event", CampaignStatus.ACTIVE,
-                date(2027, 4, 1), date(2027, 4, 30));
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-SPEC-NAME")
+                .offerName("Offer for name filter")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-NAME-MATCH")
+                        .campaignName("Summer Clearance Event")
+                        .promoCode("PROMO-SPEC-NAME-MATCH")
+                        .startAt(LocalDateTime.of(2027, 3, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 3, 31, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-NAME-MISS")
+                        .campaignName("Winter Clearance Event")
+                        .promoCode("PROMO-SPEC-NAME-MISS")
+                        .startAt(LocalDateTime.of(2027, 4, 1, 0, 0))
+                        .endAt(LocalDateTime.of(2027, 4, 30, 23, 59))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build()
+        ));
 
         CampaignFilterRequest filters = new CampaignFilterRequest();
         filters.setCampaignName("  sUmMeR  ");
@@ -350,15 +634,57 @@ class CampaignRepositoryTest {
 
     @Test
     void findAllWithSpecification_shouldFilterByStartDateFromInclusively() {
-        // TEST TYPE: PRIMARY + EDGE-CASE REPOSITORY TEST
         // ARRANGE
         LocalDateTime boundary = LocalDateTime.of(2027, 5, 10, 0, 0);
-        persistCampaign("SPEC-START-BEFORE", "Before Boundary", CampaignStatus.ACTIVE,
-                boundary.minusDays(1), boundary.plusDays(1));
-        persistCampaign("SPEC-START-AT", "At Boundary", CampaignStatus.ACTIVE,
-                boundary, boundary.plusDays(2));
-        persistCampaign("SPEC-START-AFTER", "After Boundary", CampaignStatus.ACTIVE,
-                boundary.plusDays(1), boundary.plusDays(3));
+
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-SPEC-START")
+                .offerName("Offer for start date filter")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-START-BEFORE")
+                        .campaignName("Before Boundary")
+                        .promoCode("PROMO-SPEC-START-BEFORE")
+                        .startAt(boundary.minusDays(1))
+                        .endAt(boundary.plusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-START-AT")
+                        .campaignName("At Boundary")
+                        .promoCode("PROMO-SPEC-START-AT")
+                        .startAt(boundary)
+                        .endAt(boundary.plusDays(2))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-START-AFTER")
+                        .campaignName("After Boundary")
+                        .promoCode("PROMO-SPEC-START-AFTER")
+                        .startAt(boundary.plusDays(1))
+                        .endAt(boundary.plusDays(3))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build()
+        ));
 
         CampaignFilterRequest filters = new CampaignFilterRequest();
         filters.setStartDateFrom(boundary);
@@ -377,15 +703,57 @@ class CampaignRepositoryTest {
 
     @Test
     void findAllWithSpecification_shouldFilterByEndDateUntilInclusively() {
-        // TEST TYPE: PRIMARY + EDGE-CASE REPOSITORY TEST
         // ARRANGE
         LocalDateTime boundary = LocalDateTime.of(2027, 8, 20, 0, 0);
-        persistCampaign("SPEC-END-BEFORE", "Ends Before", CampaignStatus.ACTIVE,
-                boundary.minusDays(3), boundary.minusDays(1));
-        persistCampaign("SPEC-END-AT", "Ends At", CampaignStatus.ACTIVE,
-                boundary.minusDays(2), boundary);
-        persistCampaign("SPEC-END-AFTER", "Ends After", CampaignStatus.ACTIVE,
-                boundary.minusDays(1), boundary.plusDays(1));
+
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-SPEC-END")
+                .offerName("Offer for end date filter")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-END-BEFORE")
+                        .campaignName("Ends Before")
+                        .promoCode("PROMO-SPEC-END-BEFORE")
+                        .startAt(boundary.minusDays(3))
+                        .endAt(boundary.minusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-END-AT")
+                        .campaignName("Ends At")
+                        .promoCode("PROMO-SPEC-END-AT")
+                        .startAt(boundary.minusDays(2))
+                        .endAt(boundary)
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-END-AFTER")
+                        .campaignName("Ends After")
+                        .promoCode("PROMO-SPEC-END-AFTER")
+                        .startAt(boundary.minusDays(1))
+                        .endAt(boundary.plusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build()
+        ));
 
         CampaignFilterRequest filters = new CampaignFilterRequest();
         filters.setEndDateUntil(boundary);
@@ -403,26 +771,83 @@ class CampaignRepositoryTest {
     }
 
     // -------------------------------------------------------------------------
-    // SPECIFICATION EXECUTOR: COMBINED FILTERS
+    // SPECIFICATION: COMBINED FILTERS
     // -------------------------------------------------------------------------
 
     @Test
     void findAllWithSpecification_shouldCombineAllProvidedFiltersUsingAnd() {
-        // TEST TYPE: PRIMARY REPOSITORY TEST
         // ARRANGE
         LocalDateTime startBoundary = LocalDateTime.of(2027, 9, 1, 0, 0);
         LocalDateTime endBoundary = LocalDateTime.of(2027, 9, 30, 23, 59);
 
-        persistCampaign("SPEC-COMBINED-MATCH", "Summer Special", CampaignStatus.ACTIVE,
-                startBoundary.plusDays(1), endBoundary.minusDays(1));
-        persistCampaign("SPEC-COMBINED-STATUS", "Summer Special", CampaignStatus.DRAFT,
-                startBoundary.plusDays(1), endBoundary.minusDays(1));
-        persistCampaign("SPEC-COMBINED-NAME", "Winter Special", CampaignStatus.ACTIVE,
-                startBoundary.plusDays(1), endBoundary.minusDays(1));
-        persistCampaign("SPEC-COMBINED-START", "Summer Special", CampaignStatus.ACTIVE,
-                startBoundary.minusDays(1), endBoundary.minusDays(1));
-        persistCampaign("SPEC-COMBINED-END", "Summer Special", CampaignStatus.ACTIVE,
-                startBoundary.plusDays(1), endBoundary.plusDays(1));
+        Offer offer = offerRepository.saveAndFlush(Offer.builder()
+                .offerCode("OFFER-SPEC-COMBINED")
+                .offerName("Offer for combined filter")
+                .status(OfferStatus.ACTIVE)
+                .build());
+
+        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(OfferVersion.builder()
+                .offer(offer)
+                .versionNumber(1L)
+                .offerType(OfferType.FLAT)
+                .discountValue(new BigDecimal("10.0000"))
+                .currency("INR")
+                .minimumCartValue(BigDecimal.ZERO)
+                .maximumDiscountAmount(new BigDecimal("50.0000"))
+                .build());
+
+        campaignRepository.saveAllAndFlush(List.of(
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-COMBINED-MATCH")
+                        .campaignName("Summer Special")
+                        .promoCode("PROMO-SPEC-COMBINED-MATCH")
+                        .startAt(startBoundary.plusDays(1))
+                        .endAt(endBoundary.minusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-COMBINED-STATUS")
+                        .campaignName("Summer Special")
+                        .promoCode("PROMO-SPEC-COMBINED-STATUS")
+                        .startAt(startBoundary.plusDays(1))
+                        .endAt(endBoundary.minusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.DRAFT)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-COMBINED-NAME")
+                        .campaignName("Winter Special")
+                        .promoCode("PROMO-SPEC-COMBINED-NAME")
+                        .startAt(startBoundary.plusDays(1))
+                        .endAt(endBoundary.minusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-COMBINED-START")
+                        .campaignName("Summer Special")
+                        .promoCode("PROMO-SPEC-COMBINED-START")
+                        .startAt(startBoundary.minusDays(1))
+                        .endAt(endBoundary.minusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build(),
+                Campaign.builder()
+                        .campaignCode("CAM-SPEC-COMBINED-END")
+                        .campaignName("Summer Special")
+                        .promoCode("PROMO-SPEC-COMBINED-END")
+                        .startAt(startBoundary.plusDays(1))
+                        .endAt(endBoundary.plusDays(1))
+                        .offerVersion(offerVersion)
+                        .status(CampaignStatus.ACTIVE)
+                        .version(0L)
+                        .build()
+        ));
 
         CampaignFilterRequest filters = new CampaignFilterRequest();
         filters.setStatus(CampaignStatus.ACTIVE);
@@ -440,56 +865,5 @@ class CampaignRepositoryTest {
         assertThat(result.getContent())
                 .extracting(Campaign::getCampaignCode)
                 .containsExactly("CAM-SPEC-COMBINED-MATCH");
-    }
-
-    // -------------------------------------------------------------------------
-    // TEST DATA HELPERS
-    // -------------------------------------------------------------------------
-
-    private Campaign persistCampaign(
-            String suffix,
-            String campaignName,
-            CampaignStatus status,
-            LocalDateTime startAt,
-            LocalDateTime endAt
-    ) {
-        Offer offer = offerRepository.saveAndFlush(
-                Offer.builder()
-                        .offerCode("OFFER-" + suffix)
-                        .offerName("Offer for " + suffix)
-                        .description("Repository test offer")
-                        .status(OfferStatus.ACTIVE)
-                        .build()
-        );
-
-        OfferVersion offerVersion = offerVersionRepository.saveAndFlush(
-                OfferVersion.builder()
-                        .offer(offer)
-                        .versionNumber(1L)
-                        .offerType(OfferType.FLAT)
-                        .discountValue(new BigDecimal("10.0000"))
-                        .currency("INR")
-                        .minimumCartValue(new BigDecimal("100.0000"))
-                        .maximumDiscountAmount(new BigDecimal("50.0000"))
-                        .build()
-        );
-
-        Campaign campaign = Campaign.builder()
-                .campaignCode("CAM-" + suffix)
-                .campaignName(campaignName)
-                .promoCode("PROMO-" + suffix)
-                .description("Repository test campaign")
-                .startAt(startAt)
-                .endAt(endAt)
-                .offerVersion(offerVersion)
-                .status(status)
-                .version(0L)
-                .build();
-
-        return campaignRepository.saveAndFlush(campaign);
-    }
-
-    private static LocalDateTime date(int year, int month, int day) {
-        return LocalDateTime.of(year, month, day, 0, 0);
     }
 }
