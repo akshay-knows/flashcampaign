@@ -113,7 +113,7 @@ class RedemptionLifecycleTransactionServiceTest {
         service.confirm("RSV-1", request);
 
         // Assert / Verify
-        verifyNoInteractionsAfterMapping();
+        verify(mapper).toResponse(redemption);
         verify(policyRepository, never()).save(any());
         verify(usageRepository, never()).save(any());
         verify(redemptionRepository, never()).saveAndFlush(any());
@@ -169,9 +169,5 @@ class RedemptionLifecycleTransactionServiceTest {
         verify(policyRepository, never()).save(any());
         verify(usageRepository, never()).save(any());
         verify(redemptionRepository, never()).saveAndFlush(any());
-    }
-
-    private void verifyNoInteractionsAfterMapping() {
-        verify(mapper).toResponse(any(Redemption.class));
     }
 }
