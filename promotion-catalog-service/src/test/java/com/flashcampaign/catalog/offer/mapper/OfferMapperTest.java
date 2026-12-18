@@ -9,6 +9,7 @@ import com.flashcampaign.catalog.offer.entity.OfferVersion;
 import com.flashcampaign.catalog.offer.enums.OfferStatus;
 import com.flashcampaign.catalog.offer.enums.OfferType;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 
@@ -19,26 +20,34 @@ class OfferMapperTest {
     private final OfferMapper mapper = new OfferMapper();
 
     @Test
-    void mapToEntityMapsCreateOfferRequest() {
-        // Arrange
+    void mapToEntityMapsOfferCodeNameAndDescription() {
+        // TEST TYPE: PRIMARY MAPPER TEST
+        // ARRANGE
         CreateOfferRequest request = new CreateOfferRequest();
         request.setOfferCode("OFF-20");
         request.setOfferName("Twenty percent");
         request.setDescription("20 percent off");
 
-        // Act
+        // ACT
         Offer offer = mapper.mapToEntity(request);
 
-        // Assert
-        assertEquals("OFF-20", offer.getOfferCode());
-        assertEquals("Twenty percent", offer.getOfferName());
-        assertEquals("20 percent off", offer.getDescription());
+        // ASSERT
+        assertAll(
+                () -> assertEquals("OFF-20", offer.getOfferCode()),
+                () -> assertEquals("Twenty percent", offer.getOfferName()),
+                () -> assertEquals("20 percent off", offer.getDescription()),
+                () -> assertEquals(OfferStatus.DRAFT, offer.getStatus())
+        );
+        // VERIFY
+        // This mapper is a pure transformation and has no collaborators to verify.
     }
 
     @Test
-    void mapToVersionEntityMapsTermsAndOfferRelationship() {
-        // Arrange
-        Offer offer = Offer.builder().id(10L).offerCode("OFF-20").build();
+    void mapToVersionEntityMapsAllImmutableTermsAndParentOffer() {
+        // TEST TYPE: PRIMARY MAPPER TEST
+        // ARRANGE
+        Offer offer = Offer.builder().offerCode("OFF-20").build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
         OfferTermsRequest request = new OfferTermsRequest();
         request.setOfferType(OfferType.PERCENTAGE);
         request.setDiscountValue(new BigDecimal("20"));
@@ -46,54 +55,73 @@ class OfferMapperTest {
         request.setMinimumCartValue(new BigDecimal("1000"));
         request.setMaximumDiscountAmount(new BigDecimal("500"));
 
-        // Act
+        // ACT
         OfferVersion version = mapper.mapToVersionEntity(request, offer, 4L);
 
-        // Assert
-        assertEquals(offer, version.getOffer());
-        assertEquals(4L, version.getVersionNumber());
-        assertEquals(OfferType.PERCENTAGE, version.getOfferType());
-        assertEquals(new BigDecimal("20"), version.getDiscountValue());
-        assertEquals("INR", version.getCurrency());
-        assertEquals(new BigDecimal("1000"), version.getMinimumCartValue());
-        assertEquals(new BigDecimal("500"), version.getMaximumDiscountAmount());
+        // ASSERT
+        assertAll(
+                () -> assertSame(offer, version.getOffer()),
+                () -> assertEquals(4L, version.getVersionNumber()),
+                () -> assertEquals(OfferType.PERCENTAGE, version.getOfferType()),
+                () -> assertEquals(new BigDecimal("20"), version.getDiscountValue()),
+                () -> assertEquals("INR", version.getCurrency()),
+                () -> assertEquals(new BigDecimal("1000"), version.getMinimumCartValue()),
+                () -> assertEquals(new BigDecimal("500"), version.getMaximumDiscountAmount())
+        );
+        // VERIFY
+        // This mapper is a pure transformation and has no collaborators to verify.
     }
 
     @Test
     void mapToResponseMapsOfferAndLatestVersionNumber() {
-        // Arrange
-        Offer offer = Offer.builder().id(10L).offerCode("OFF-20").offerName("Twenty percent")
+        // TEST TYPE: PRIMARY MAPPER TEST
+        // ARRANGE
+        Offer offer = Offer.builder().offerCode("OFF-20").offerName("Twenty percent")
                 .description("desc").status(OfferStatus.ACTIVE).build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
 
-        // Act
+        // ACT
         OfferResponse response = mapper.mapToResponse(offer, 4L);
 
-        // Assert
-        assertEquals(10L, response.getId());
-        assertEquals("OFF-20", response.getOfferCode());
-        assertEquals("Twenty percent", response.getOfferName());
-        assertEquals(OfferStatus.ACTIVE, response.getStatus());
-        assertEquals(4L, response.getLatestVersionNumber());
+        // ASSERT
+        assertAll(
+                () -> assertEquals(10L, response.getId()),
+                () -> assertEquals("OFF-20", response.getOfferCode()),
+                () -> assertEquals("Twenty percent", response.getOfferName()),
+                () -> assertEquals("desc", response.getDescription()),
+                () -> assertEquals(OfferStatus.ACTIVE, response.getStatus()),
+                () -> assertEquals(4L, response.getLatestVersionNumber())
+        );
+        // VERIFY
+        // This mapper is a pure transformation and has no collaborators to verify.
     }
 
     @Test
     void mapToVersionResponseMapsVersionAndParentOfferDetails() {
-        // Arrange
-        Offer offer = Offer.builder().id(10L).offerCode("OFF-20").build();
-        OfferVersion version = OfferVersion.builder().id(22L).offer(offer).versionNumber(4L)
+        // TEST TYPE: PRIMARY MAPPER TEST
+        // ARRANGE
+        Offer offer = Offer.builder().offerCode("OFF-20").build();
+        ReflectionTestUtils.setField(offer, "id", 10L);
+        OfferVersion version = OfferVersion.builder().offer(offer).versionNumber(4L)
                 .offerType(OfferType.FLAT).discountValue(new BigDecimal("150"))
                 .currency("INR").minimumCartValue(new BigDecimal("500"))
                 .maximumDiscountAmount(new BigDecimal("150")).build();
+        ReflectionTestUtils.setField(version, "id", 22L);
 
-        // Act
+        // ACT
         OfferVersionResponse response = mapper.mapToVersionResponse(version);
 
-        // Assert
-        assertEquals(22L, response.getId());
-        assertEquals(10L, response.getOfferId());
-        assertEquals("OFF-20", response.getOfferCode());
-        assertEquals(4L, response.getVersionNumber());
-        assertEquals(OfferType.FLAT, response.getOfferType());
-        assertEquals(new BigDecimal("150"), response.getDiscountValue());
+        // ASSERT
+        assertAll(
+                () -> assertEquals(22L, response.getId()),
+                () -> assertEquals(10L, response.getOfferId()),
+                () -> assertEquals("OFF-20", response.getOfferCode()),
+                () -> assertEquals(4L, response.getVersionNumber()),
+                () -> assertEquals(OfferType.FLAT, response.getOfferType()),
+                () -> assertEquals(new BigDecimal("150"), response.getDiscountValue()),
+                () -> assertEquals("INR", response.getCurrency())
+        );
+        // VERIFY
+        // This mapper is a pure transformation and has no collaborators to verify.
     }
 }
