@@ -1,0 +1,18 @@
+// Internal Catalog endpoint called by Redemption Service through OpenFeign to retrieve campaign and offer snapshot data.
+meta {
+  name: Internal - Get Promotion By Promo Code
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{catalogBaseUrl}}/api/v1/internal/promotions/{{promoCode}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

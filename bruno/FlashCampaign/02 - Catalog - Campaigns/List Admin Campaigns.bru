@@ -1,0 +1,18 @@
+// Lists campaigns with pagination. Add status, campaignName, startDateFrom or endDateUntil query parameters as needed.
+meta {
+  name: List Admin Campaigns
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{catalogBaseUrl}}/api/v1/admin/campaigns?page=0&size=20&sort=createdAt,desc
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

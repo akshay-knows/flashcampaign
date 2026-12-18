@@ -1,0 +1,47 @@
+// Creates an offer and its initial immutable version. Saves offerId and offerVersionNumber from the response.
+meta {
+  name: Create Offer
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{catalogBaseUrl}}/api/v1/admin/offers
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "offerCode": "{{offerCode}}",
+    "offerName": "{{offerName}}",
+    "description": "Offer created by the FlashCampaign Postman collection",
+    "initialVersion": {
+      "offerType": "PERCENTAGE",
+      "discountValue": 20,
+      "currency": "INR",
+      "minimumCartValue": 500,
+      "maximumDiscountAmount": 500
+    }
+  }
+}
+
+script:post-response {
+  const responseData = res.getBody();
+  if (responseData && responseData.id !== undefined) {
+    bru.setEnvVar("offerId", String(responseData.id));
+  }
+  if (responseData && responseData.latestVersionNumber !== undefined) {
+    bru.setEnvVar("offerVersionNumber", String(responseData.latestVersionNumber));
+  }
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

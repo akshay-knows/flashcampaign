@@ -1,0 +1,18 @@
+// Deactivates the campaign.
+meta {
+  name: Deactivate Campaign
+  type: http
+  seq: 37
+}
+
+post {
+  url: {{catalogBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/deactivate
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

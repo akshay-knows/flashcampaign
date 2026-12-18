@@ -1,0 +1,18 @@
+// Reads the campaign policy and its current capacity counters.
+meta {
+  name: Get Redemption Policy
+  type: http
+  seq: 27
+}
+
+get {
+  url: {{redemptionBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/redemption-policy
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

@@ -1,0 +1,18 @@
+// Deactivates the offer.
+meta {
+  name: Deactivate Offer
+  type: http
+  seq: 38
+}
+
+post {
+  url: {{catalogBaseUrl}}/api/v1/admin/offers/{{offerId}}/deactivate
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

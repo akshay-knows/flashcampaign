@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "FlashCampaign APIs",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

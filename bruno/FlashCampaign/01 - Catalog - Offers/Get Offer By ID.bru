@@ -1,0 +1,18 @@
+// Fetches the offer using the offerId saved by Create Offer.
+meta {
+  name: Get Offer By ID
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{catalogBaseUrl}}/api/v1/admin/offers/{{offerId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

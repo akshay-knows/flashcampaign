@@ -1,0 +1,29 @@
+// Creates campaign-wide and per-customer redemption limits.
+meta {
+  name: Create Redemption Policy
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{redemptionBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/redemption-policy
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "maxRedemptions": 1000,
+    "maxPerCustomer": 5
+  }
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

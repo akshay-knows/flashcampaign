@@ -1,0 +1,18 @@
+// Lists all offers in the Catalog Service.
+meta {
+  name: Get All Offers
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{catalogBaseUrl}}/api/v1/admin/offers
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

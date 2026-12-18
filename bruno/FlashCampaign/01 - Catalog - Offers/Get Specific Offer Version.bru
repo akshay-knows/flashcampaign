@@ -1,0 +1,18 @@
+// Fetches the offer version linked to the campaign.
+meta {
+  name: Get Specific Offer Version
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{catalogBaseUrl}}/api/v1/admin/offers/{{offerId}}/versions/{{offerVersionNumber}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

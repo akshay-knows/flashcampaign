@@ -1,0 +1,18 @@
+// Checks that Promotion Redemption Service is running.
+meta {
+  name: Redemption - Health
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{redemptionBaseUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

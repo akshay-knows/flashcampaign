@@ -1,0 +1,18 @@
+// Retrieves the reservation for its customer.
+meta {
+  name: Get Successful Checkout Reservation
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{redemptionBaseUrl}}/api/v1/redemptions/reservations/{{successReservationCode}}?customerId={{customerId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

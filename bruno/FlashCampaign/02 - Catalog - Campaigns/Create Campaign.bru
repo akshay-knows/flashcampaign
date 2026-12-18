@@ -1,0 +1,45 @@
+// Creates a DRAFT campaign linked to offerId and offerVersionNumber. Saves campaignId and campaignVersion.
+meta {
+  name: Create Campaign
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{catalogBaseUrl}}/api/v1/admin/campaigns
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "campaignCode": "{{campaignCode}}",
+    "campaignName": "{{campaignName}}",
+    "promoCode": "{{promoCode}}",
+    "description": "Campaign created by the FlashCampaign Postman collection",
+    "startAt": "{{campaignStartAt}}",
+    "endAt": "{{campaignEndAt}}",
+    "offerId": "{{offerId}}",
+    "offerVersionNumber": "{{offerVersionNumber}}"
+  }
+}
+
+script:post-response {
+  const responseData = res.getBody();
+  if (responseData && responseData.id !== undefined) {
+    bru.setEnvVar("campaignId", String(responseData.id));
+  }
+  if (responseData && responseData.version !== undefined) {
+    bru.setEnvVar("campaignVersion", String(responseData.version));
+  }
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}

@@ -1,0 +1,39 @@
+// Creates a new immutable version. The response is saved in newOfferVersionNumber. Existing campaigns remain linked to their exact old version.
+meta {
+  name: Create Another Offer Version
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{catalogBaseUrl}}/api/v1/admin/offers/{{offerId}}/versions
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "offerType": "PERCENTAGE",
+    "discountValue": 25,
+    "currency": "INR",
+    "minimumCartValue": 750,
+    "maximumDiscountAmount": 600
+  }
+}
+
+script:post-response {
+  const responseData = res.getBody();
+  if (responseData && responseData.versionNumber !== undefined) {
+    bru.setEnvVar("newOfferVersionNumber", String(responseData.versionNumber));
+  }
+}
+
+tests {
+  test("HTTP response is successful", function () {
+    expect(res.getStatus()).to.be.within(200, 299);
+  });
+}
