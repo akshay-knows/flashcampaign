@@ -33,8 +33,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Simulates the internal Order Service callback after successful order/payment processing.",
-    "type": "text/markdown"
-  }
+  "docs": "Simulates the internal Order Service callback after successful order/payment processing."
 }

@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Retrieves the reservation for its customer.",
-    "type": "text/markdown"
-  }
+  "docs": "Retrieves the reservation for its customer."
 }

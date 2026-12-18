@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Reads the campaign policy and its current capacity counters.",
-    "type": "text/markdown"
-  }
+  "docs": "Reads the campaign policy and its current capacity counters."
 }

@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Fetches an offer using its unique business code.",
-    "type": "text/markdown"
-  }
+  "docs": "Fetches an offer using its unique business code."
 }

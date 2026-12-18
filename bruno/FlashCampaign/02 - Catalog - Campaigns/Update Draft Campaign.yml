@@ -37,8 +37,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Updates a DRAFT campaign. The version value is for optimistic locking; this request uses campaignVersion captured when the campaign was created.",
-    "type": "text/markdown"
-  }
+  "docs": "Updates a DRAFT campaign. The version value is for optimistic locking; this request uses campaignVersion captured when the campaign was created."
 }

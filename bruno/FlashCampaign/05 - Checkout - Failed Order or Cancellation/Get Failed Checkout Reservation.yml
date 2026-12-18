@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Retrieves the reservation before releasing it.",
-    "type": "text/markdown"
-  }
+  "docs": "Retrieves the reservation before releasing it."
 }

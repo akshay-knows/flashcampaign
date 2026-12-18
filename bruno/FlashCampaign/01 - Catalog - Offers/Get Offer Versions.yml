@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Lists immutable versions belonging to the selected offer.",
-    "type": "text/markdown"
-  }
+  "docs": "Lists immutable versions belonging to the selected offer."
 }

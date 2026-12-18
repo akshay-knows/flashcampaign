@@ -33,8 +33,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Creates campaign-wide and per-customer redemption limits.",
-    "type": "text/markdown"
-  }
+  "docs": "Creates campaign-wide and per-customer redemption limits."
 }

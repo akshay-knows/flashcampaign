@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Reads the Catalog Actuator info endpoint.",
-    "type": "text/markdown"
-  }
+  "docs": "Reads the Catalog Actuator info endpoint."
 }

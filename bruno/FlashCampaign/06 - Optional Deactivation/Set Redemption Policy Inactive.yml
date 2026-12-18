@@ -33,8 +33,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Stops new reservations for this campaign. Existing reservations can still be confirmed, released or expired.",
-    "type": "text/markdown"
-  }
+  "docs": "Stops new reservations for this campaign. Existing reservations can still be confirmed, released or expired."
 }

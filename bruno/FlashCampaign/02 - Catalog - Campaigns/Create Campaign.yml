@@ -37,8 +37,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Creates a DRAFT campaign linked to offerId and offerVersionNumber. Saves campaignId and campaignVersion.",
-    "type": "text/markdown"
-  }
+  "docs": "Creates a DRAFT campaign linked to offerId and offerVersionNumber. Saves campaignId and campaignVersion."
 }

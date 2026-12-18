@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Internal Catalog endpoint called by Redemption Service through OpenFeign to retrieve campaign and offer snapshot data.",
-    "type": "text/markdown"
-  }
+  "docs": "Internal Catalog endpoint called by Redemption Service through OpenFeign to retrieve campaign and offer snapshot data."
 }

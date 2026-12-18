@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Deactivates the campaign.",
-    "type": "text/markdown"
-  }
+  "docs": "Deactivates the campaign."
 }

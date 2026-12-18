@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Opens the interactive Swagger UI HTML page. The browser is usually more convenient for this URL.",
-    "type": "text/markdown"
-  }
+  "docs": "Opens the interactive Swagger UI HTML page. The browser is usually more convenient for this URL."
 }

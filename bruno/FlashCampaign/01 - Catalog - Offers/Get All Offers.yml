@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Lists all offers in the Catalog Service.",
-    "type": "text/markdown"
-  }
+  "docs": "Lists all offers in the Catalog Service."
 }

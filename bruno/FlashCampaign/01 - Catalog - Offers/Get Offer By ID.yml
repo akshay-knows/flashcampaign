@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Fetches the offer using the offerId saved by Create Offer.",
-    "type": "text/markdown"
-  }
+  "docs": "Fetches the offer using the offerId saved by Create Offer."
 }

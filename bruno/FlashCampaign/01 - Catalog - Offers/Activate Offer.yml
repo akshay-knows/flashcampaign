@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Activates the offer. Run before creating/activating its campaign.",
-    "type": "text/markdown"
-  }
+  "docs": "Activates the offer. Run before creating/activating its campaign."
 }

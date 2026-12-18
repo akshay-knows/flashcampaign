@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Customer-facing endpoint. Returns active campaigns within their scheduled dates.",
-    "type": "text/markdown"
-  }
+  "docs": "Customer-facing endpoint. Returns active campaigns within their scheduled dates."
 }

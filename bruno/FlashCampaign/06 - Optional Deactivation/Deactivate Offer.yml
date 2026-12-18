@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Deactivates the offer.",
-    "type": "text/markdown"
-  }
+  "docs": "Deactivates the offer."
 }

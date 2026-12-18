@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Reads the Redemption Actuator info endpoint.",
-    "type": "text/markdown"
-  }
+  "docs": "Reads the Redemption Actuator info endpoint."
 }

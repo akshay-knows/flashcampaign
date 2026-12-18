@@ -41,8 +41,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Creates a separate reservation for the failed/cancelled checkout scenario.",
-    "type": "text/markdown"
-  }
+  "docs": "Creates a separate reservation for the failed/cancelled checkout scenario."
 }

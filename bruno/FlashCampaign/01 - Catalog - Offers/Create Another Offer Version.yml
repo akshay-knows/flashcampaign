@@ -37,8 +37,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Creates a new immutable version. The response is saved in newOfferVersionNumber. Existing campaigns remain linked to their exact old version.",
-    "type": "text/markdown"
-  }
+  "docs": "Creates a new immutable version. The response is saved in newOfferVersionNumber. Existing campaigns remain linked to their exact old version."
 }

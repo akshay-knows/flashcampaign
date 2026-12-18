@@ -37,8 +37,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Creates an offer and its initial immutable version. Saves offerId and offerVersionNumber from the response.",
-    "type": "text/markdown"
-  }
+  "docs": "Creates an offer and its initial immutable version. Saves offerId and offerVersionNumber from the response."
 }

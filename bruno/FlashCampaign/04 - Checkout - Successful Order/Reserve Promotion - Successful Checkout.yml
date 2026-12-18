@@ -41,8 +41,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Reserves promo capacity and calculates the discount. Generates a fresh Idempotency-Key and saves reservationCode as successReservationCode.",
-    "type": "text/markdown"
-  }
+  "docs": "Reserves promo capacity and calculates the discount. Generates a fresh Idempotency-Key and saves reservationCode as successReservationCode."
 }

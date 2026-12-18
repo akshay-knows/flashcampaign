@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Activates the campaign. Must be active and within its configured time window for customer redemption.",
-    "type": "text/markdown"
-  }
+  "docs": "Activates the campaign. Must be active and within its configured time window for customer redemption."
 }

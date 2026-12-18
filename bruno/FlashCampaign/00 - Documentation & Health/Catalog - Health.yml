@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Checks that Promotion Catalog Service is running.",
-    "type": "text/markdown"
-  }
+  "docs": "Checks that Promotion Catalog Service is running."
 }

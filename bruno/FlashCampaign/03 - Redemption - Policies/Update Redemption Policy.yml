@@ -33,8 +33,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Changes total and per-customer redemption limits. New limits must not undercut already allocated capacity or customer usage.",
-    "type": "text/markdown"
-  }
+  "docs": "Changes total and per-customer redemption limits. New limits must not undercut already allocated capacity or customer usage."
 }

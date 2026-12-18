@@ -33,8 +33,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Ensures the policy is ACTIVE so new reservations can be created.",
-    "type": "text/markdown"
-  }
+  "docs": "Ensures the policy is ACTIVE so new reservations can be created."
 }

@@ -7,8 +7,5 @@
   "request": {
     "auth": "inherit"
   },
-  "docs": {
-    "content": "Create and inspect immutable offer terms in the Promotion Catalog Service.",
-    "type": "text/markdown"
-  }
+  "docs": "Create and inspect immutable offer terms in the Promotion Catalog Service."
 }

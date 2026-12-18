@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Checks that Promotion Redemption Service is running.",
-    "type": "text/markdown"
-  }
+  "docs": "Checks that Promotion Redemption Service is running."
 }

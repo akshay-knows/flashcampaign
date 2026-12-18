@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Gets the campaign only when it is publicly available.",
-    "type": "text/markdown"
-  }
+  "docs": "Gets the campaign only when it is publicly available."
 }

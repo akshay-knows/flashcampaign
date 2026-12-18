@@ -26,8 +26,5 @@
       }
     ]
   },
-  "docs": {
-    "content": "Fetches the campaign by its business code.",
-    "type": "text/markdown"
-  }
+  "docs": "Fetches the campaign by its business code."
 }
