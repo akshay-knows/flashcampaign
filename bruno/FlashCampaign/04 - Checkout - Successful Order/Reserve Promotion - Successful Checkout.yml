@@ -15,7 +15,7 @@
       },
       {
         "name": "Idempotency-Key",
-        "value": "{{idempotencyKey}}"
+        "value": "{{successIdempotencyKey}}"
       }
     ],
     "body": {
@@ -41,5 +41,5 @@
       }
     ]
   },
-  "docs": "Reserves promo capacity and calculates the discount. Generates a fresh Idempotency-Key and saves reservationCode as successReservationCode."
+  "docs": "Reserves promotion capacity and calculates the discount. Uses successIdempotencyKey and stores the returned reservationCode as successReservationCode."
 }

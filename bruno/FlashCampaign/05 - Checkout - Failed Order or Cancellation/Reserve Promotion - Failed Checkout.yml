@@ -15,7 +15,7 @@
       },
       {
         "name": "Idempotency-Key",
-        "value": "{{idempotencyKey}}"
+        "value": "{{failedIdempotencyKey}}"
       }
     ],
     "body": {
@@ -41,5 +41,5 @@
       }
     ]
   },
-  "docs": "Creates a separate reservation for the failed/cancelled checkout scenario."
+  "docs": "Creates a separate reservation for the failed/cancelled checkout scenario. Uses failedIdempotencyKey and stores the returned reservationCode as releaseReservationCode."
 }
