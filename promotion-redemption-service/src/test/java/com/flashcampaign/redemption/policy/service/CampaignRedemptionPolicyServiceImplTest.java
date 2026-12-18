@@ -454,4 +454,30 @@ class CampaignRedemptionPolicyServiceImplTest {
         verify(policyRepository, never()).saveAndFlush(any());
         verifyNoInteractions(mapper);
     }
+
+    @Test
+    void updatePolicyStatusReactivatesInactivePolicy() {
+        // TEST TYPE: PRIMARY METHOD TEST - reactivation transition
+        // ARRANGE
+        CampaignRedemptionPolicy policy = CampaignRedemptionPolicy.builder().campaignCode("CMP-1")
+                .maxRedemptions(10).maxPerCustomer(2).reservedCount(0).confirmedCount(0)
+                .status(PolicyStatus.INACTIVE).build();
+        when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.of(policy));
+        when(policyRepository.saveAndFlush(policy)).thenReturn(policy);
+        when(mapper.toResponse(policy)).thenReturn(
+                com.flashcampaign.redemption.policy.dto.response.CampaignRedemptionPolicyResponse.builder()
+                        .campaignCode("CMP-1").status(PolicyStatus.ACTIVE).build());
+
+        // ACT
+        var response = service.updatePolicyStatus("CMP-1", PolicyStatus.ACTIVE);
+
+        // ASSERT
+        assertEquals(PolicyStatus.ACTIVE, policy.getStatus());
+        assertEquals(PolicyStatus.ACTIVE, response.getStatus());
+        // VERIFY
+        verify(policyRepository).saveAndFlush(policy);
+        verify(mapper).toResponse(policy);
+        verifyNoInteractions(usageRepository, catalogClient);
+    }
+
 }
