@@ -340,6 +340,37 @@ class CampaignRedemptionPolicyServiceImplTest {
         verify(policyRepository, never()).saveAndFlush(any());
     }
 
+
+    @Test
+    void updatePolicyAllowsLimitsExactlyEqualToCurrentAllocatedUsage() {
+        // TEST TYPE: EDGE-CASE TEST - limits may equal current allocations
+        // ARRANGE
+        UpdateCampaignRedemptionPolicyRequest request = new UpdateCampaignRedemptionPolicyRequest();
+        request.setMaxRedemptions(5);
+        request.setMaxPerCustomer(3);
+        CampaignRedemptionPolicy policy = CampaignRedemptionPolicy.builder().campaignCode("CMP-1")
+                .maxRedemptions(10).maxPerCustomer(4).reservedCount(2).confirmedCount(3)
+                .status(PolicyStatus.ACTIVE).build();
+        when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.of(policy));
+        when(usageRepository.findMaximumUsageByCampaignCode("CMP-1")).thenReturn(3);
+        when(policyRepository.saveAndFlush(policy)).thenReturn(policy);
+        when(mapper.toResponse(policy)).thenReturn(
+                com.flashcampaign.redemption.policy.dto.response.CampaignRedemptionPolicyResponse.builder()
+                        .campaignCode("CMP-1").maxRedemptions(5).maxPerCustomer(3).build());
+
+        // ACT
+        var response = service.updatePolicy("CMP-1", request);
+
+        // ASSERT
+        assertEquals(5, response.getMaxRedemptions());
+        assertEquals(3, response.getMaxPerCustomer());
+        assertEquals(5, policy.getReservedCount() + policy.getConfirmedCount());
+        // VERIFY
+        verify(usageRepository).findMaximumUsageByCampaignCode("CMP-1");
+        verify(policyRepository).saveAndFlush(policy);
+        verify(mapper).toResponse(policy);
+    }
+
     @Test
     void updatePolicyRejectsPerCustomerLimitBelowHighestExistingCustomerUsage() {
         // TEST TYPE: NEGATIVE / BUSINESS-RULE TEST - do not lower per-customer limit below existing use
