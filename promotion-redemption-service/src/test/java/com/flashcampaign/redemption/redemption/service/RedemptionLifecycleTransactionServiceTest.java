@@ -451,6 +451,37 @@ class RedemptionLifecycleTransactionServiceTest {
         verify(redemptionRepository, never()).saveAndFlush(any());
     }
 
+
+    @Test
+    void releaseRejectsInconsistentConfirmedCounters() {
+        // TEST TYPE: NEGATIVE TEST - corrupted confirmed usage counters
+        // ARRANGE
+        Redemption snapshot = Redemption.builder().reservationCode("RSV-1")
+                .campaignCode("CMP-1").customerId("CUST-1").build();
+        Redemption redemption = Redemption.builder().reservationCode("RSV-1")
+                .campaignCode("CMP-1").customerId("CUST-1").status(RedemptionStatus.CONFIRMED).build();
+        CampaignRedemptionPolicy policy = CampaignRedemptionPolicy.builder()
+                .campaignCode("CMP-1").reservedCount(0).confirmedCount(0).build();
+        CustomerCampaignUsage usage = CustomerCampaignUsage.builder().campaignCode("CMP-1")
+                .customerId("CUST-1").reservedCount(0).confirmedCount(1).build();
+        ReleaseRedemptionRequest request = new ReleaseRedemptionRequest();
+        request.setReason("ORDER_CANCELLED");
+        when(redemptionRepository.findByReservationCode("RSV-1")).thenReturn(Optional.of(snapshot));
+        when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.of(policy));
+        when(usageRepository.findByCampaignCodeAndCustomerIdForUpdate("CMP-1", "CUST-1"))
+                .thenReturn(Optional.of(usage));
+        when(redemptionRepository.findByReservationCodeForUpdate("RSV-1"))
+                .thenReturn(Optional.of(redemption));
+
+        // ACT
+        // ASSERT
+        assertThrows(IllegalStateException.class, () -> service.release("RSV-1", request));
+        // VERIFY
+        verify(policyRepository, never()).save(any());
+        verify(usageRepository, never()).save(any());
+        verify(redemptionRepository, never()).saveAndFlush(any());
+    }
+
     @Test
     void expireIfDueExpiresReservationAndFreesReservedCounters() {
         // TEST TYPE: PRIMARY METHOD TEST - scheduler expiration transition
