@@ -200,7 +200,8 @@ class DiscountCalculationServiceTest {
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
         promotion.setCurrency("INR");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> calculator.calculateDiscount(promotion, null, "INR")),
@@ -218,7 +219,8 @@ class DiscountCalculationServiceTest {
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
         promotion.setCurrency("INR");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> calculator.calculateDiscount(promotion, BigDecimal.ZERO, "INR")),
@@ -237,7 +239,8 @@ class DiscountCalculationServiceTest {
         promotion.setCurrency("INR");
         promotion.setMinimumCartValue(BigDecimal.ONE);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> calculator.calculateDiscount(promotion, new BigDecimal("100"), "USD")),
@@ -256,7 +259,8 @@ class DiscountCalculationServiceTest {
         promotion.setCurrency("INR");
         promotion.setMinimumCartValue(BigDecimal.ONE);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(PromotionEligibilityException.class,
                 () -> calculator.calculateDiscount(promotion, new BigDecimal("10.001"), "INR"));
         // VERIFY
@@ -273,7 +277,8 @@ class DiscountCalculationServiceTest {
         PromotionDetailsResponse missingMinimum = new PromotionDetailsResponse();
         missingMinimum.setCurrency("INR");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> calculator.calculateDiscount(belowMinimum, new BigDecimal("999.99"), "INR")),
@@ -303,7 +308,8 @@ class DiscountCalculationServiceTest {
         negative.setCurrency("INR");
         negative.setMinimumCartValue(BigDecimal.ONE);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> calculator.calculateDiscount(missing, new BigDecimal("100"), "INR")),
@@ -330,7 +336,8 @@ class DiscountCalculationServiceTest {
         missingType.setCurrency("INR");
         missingType.setMinimumCartValue(BigDecimal.ONE);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> calculator.calculateDiscount(overOneHundred, new BigDecimal("100"), "INR")),
@@ -351,7 +358,8 @@ class DiscountCalculationServiceTest {
         invalidCurrency.setCurrency("INVALID");
         invalidCurrency.setMinimumCartValue(BigDecimal.ONE);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> calculator.calculateDiscount(missingCurrency, new BigDecimal("100"), "INR")),
