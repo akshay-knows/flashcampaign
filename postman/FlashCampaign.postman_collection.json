@@ -655,28 +655,6 @@
               }
             }
           ]
-        },
-        {
-          "name": "Deactivate Campaign (Optional)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": "{{catalogBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/deactivate",
-            "description": "Optional state-change operation. Do not run before exercising the public or redemption flow."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP response is successful\", function () {",
-                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
-                  "});"
-                ]
-              }
-            }
-          ]
         }
       ]
     },
