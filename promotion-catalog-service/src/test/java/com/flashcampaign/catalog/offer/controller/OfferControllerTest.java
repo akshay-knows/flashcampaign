@@ -127,7 +127,9 @@ class OfferControllerTest {
         var result = mvc.perform(get("/api/v1/admin/offers/0"));
 
         // ASSERT
-        result.andExpect(status().isBadRequest());
+        result.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("offerId")));
         // VERIFY
         verifyNoInteractions(service);
     }
