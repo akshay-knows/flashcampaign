@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class GlobalExceptionHandlerTest {
@@ -115,7 +117,7 @@ class GlobalExceptionHandlerTest {
 
         // ACT
         ResponseEntity<ApiErrorResponse> response =
-                handler.handleConstraintViolation(new ConstraintViolationException("offerId must be positive"), request);
+                handler.handleConstraintViolation(new ConstraintViolationException("offerId must be positive", Set.of()), request);
 
         // ASSERT
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
