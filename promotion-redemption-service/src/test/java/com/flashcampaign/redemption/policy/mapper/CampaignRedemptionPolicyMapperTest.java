@@ -4,6 +4,7 @@ import com.flashcampaign.redemption.policy.dto.response.CampaignRedemptionPolicy
 import com.flashcampaign.redemption.policy.entity.CampaignRedemptionPolicy;
 import com.flashcampaign.redemption.redemption.enums.PolicyStatus;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -13,37 +14,46 @@ class CampaignRedemptionPolicyMapperTest {
 
     @Test
     void toResponseMapsPolicyAndCalculatesRemainingCapacity() {
-        // Arrange
+        // TEST TYPE: PRIMARY MAPPER TEST
+        // ARRANGE
         CampaignRedemptionPolicy policy = CampaignRedemptionPolicy.builder()
-                .id(11L).campaignCode("CMP-1").maxRedemptions(100).maxPerCustomer(3)
+                .campaignCode("CMP-1").maxRedemptions(100).maxPerCustomer(3)
                 .reservedCount(12).confirmedCount(18).status(PolicyStatus.ACTIVE).build();
+        ReflectionTestUtils.setField(policy, "id", 11L);
 
-        // Act
+        // ACT
         CampaignRedemptionPolicyResponse response = mapper.toResponse(policy);
 
-        // Assert
-        assertEquals(11L, response.getId());
-        assertEquals("CMP-1", response.getCampaignCode());
-        assertEquals(100, response.getMaxRedemptions());
-        assertEquals(3, response.getMaxPerCustomer());
-        assertEquals(12, response.getReservedCount());
-        assertEquals(18, response.getConfirmedCount());
-        assertEquals(70, response.getAvailableRedemptions());
-        assertEquals(PolicyStatus.ACTIVE, response.getStatus());
+        // ASSERT
+        assertAll(
+                () -> assertEquals(11L, response.getId()),
+                () -> assertEquals("CMP-1", response.getCampaignCode()),
+                () -> assertEquals(100, response.getMaxRedemptions()),
+                () -> assertEquals(3, response.getMaxPerCustomer()),
+                () -> assertEquals(12, response.getReservedCount()),
+                () -> assertEquals(18, response.getConfirmedCount()),
+                () -> assertEquals(70, response.getAvailableRedemptions()),
+                () -> assertEquals(PolicyStatus.ACTIVE, response.getStatus())
+        );
+        // VERIFY
+        // This mapper is a pure transformation and has no collaborators to verify.
     }
 
     @Test
-    void toResponseReturnsZeroWhenAllCapacityIsAllocated() {
-        // Arrange
+    void toResponseCalculatesZeroRemainingCapacityWhenAllSlotsAreAllocated() {
+        // TEST TYPE: EDGE-CASE MAPPER TEST
+        // ARRANGE
         CampaignRedemptionPolicy policy = CampaignRedemptionPolicy.builder()
                 .campaignCode("CMP-1").maxRedemptions(20).maxPerCustomer(2)
                 .reservedCount(8).confirmedCount(12).status(PolicyStatus.INACTIVE).build();
 
-        // Act
+        // ACT
         CampaignRedemptionPolicyResponse response = mapper.toResponse(policy);
 
-        // Assert
+        // ASSERT
         assertEquals(0, response.getAvailableRedemptions());
         assertEquals(PolicyStatus.INACTIVE, response.getStatus());
+        // VERIFY
+        // This mapper is a pure transformation and has no collaborators to verify.
     }
 }
