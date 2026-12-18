@@ -116,6 +116,28 @@ class RedemptionControllerTest {
         verifyNoInteractions(service);
     }
 
+
+    @Test
+    void reserveRejectsMalformedJsonBodyWithBadRequest() throws Exception {
+        // TEST TYPE: NEGATIVE CONTROLLER TEST - unreadable JSON request
+        // ARRANGE
+        String malformedJson = "{ \"customerId\": ";
+
+        // ACT
+        var result = mvc.perform(post("/api/v1/redemptions/reservations")
+                .header("Idempotency-Key", "idem-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(malformedJson));
+
+        // ASSERT
+        result.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message")
+                        .value("Request body is missing or contains invalid JSON."));
+        // VERIFY
+        verifyNoInteractions(service);
+    }
+
     @Test
     void getReservationReturns200AndPassesBothIdentifiers() throws Exception {
         // TEST TYPE: PRIMARY CONTROLLER TEST - read reservation
