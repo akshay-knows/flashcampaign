@@ -1,3 +1,5 @@
 # Bruno API collection
 
-Open `bruno/FlashCampaign` in Bruno. It contains 38 HTTP requests across 7 folders and a tracked Local environment.
+Open the `bruno/FlashCampaign` directory in Bruno 4.x. It uses the recommended OpenCollection YAML layout: `opencollection.yml`, request `.yml` files, `folder.yml` metadata and an environment under `environments/Local.yml`.
+
+The collection includes 38 requests across 7 folders.

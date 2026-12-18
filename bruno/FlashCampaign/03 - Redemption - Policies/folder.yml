@@ -1,0 +1,14 @@
+{
+  "info": {
+    "name": "03 - Redemption - Policies",
+    "type": "folder",
+    "seq": 4
+  },
+  "request": {
+    "auth": "inherit"
+  },
+  "docs": {
+    "content": "Configure campaign-wide and per-customer redemption limits in the Promotion Redemption Service.",
+    "type": "text/markdown"
+  }
+}

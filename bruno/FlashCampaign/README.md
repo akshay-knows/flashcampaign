@@ -1,36 +1,23 @@
-# FlashCampaign Bruno Collection
+# FlashCampaign APIs
 
-Native Bruno collection for the FlashCampaign V1 APIs.
+Bruno collection for the FlashCampaign V1 services.
 
-## Services
+## Local services
 
 - Promotion Catalog Service: `http://localhost:8081`
 - Promotion Redemption Service: `http://localhost:8082`
 
-## Open in Bruno
+## End-to-end order
 
-1. Pull the latest repository changes.
-2. In Bruno, choose **Open Collection**.
-3. Select the `bruno/FlashCampaign` folder.
-4. Select the **Local** environment.
-5. Start both Spring Boot services and their databases.
+1. Check service health and Swagger/OpenAPI endpoints.
+2. Create and activate an Offer in the Catalog Service.
+3. Create and activate a Campaign linked to the selected Offer version.
+4. Create and activate the campaign's Redemption Policy.
+5. Run either the successful checkout flow or the failed/cancelled checkout flow.
+6. Optionally deactivate the policy, campaign and offer after testing.
 
-## Recommended end-to-end order
+The successful and failed checkout folders create separate reservations. Do not confirm and release the same reservation.
 
-1. **00 - Documentation & Health** — check health, Actuator and Swagger/OpenAPI endpoints.
-2. **01 - Catalog - Offers** — create an offer, then activate it.
-3. **02 - Catalog - Campaigns** — create a campaign linked to the offer version, then activate it.
-4. **03 - Redemption - Policies** — create and activate the campaign redemption policy.
-5. Run **either** the successful checkout folder **or** the failed/cancelled checkout folder.
-6. **06 - Optional Deactivation** — only after checkout testing is complete.
+The Local environment captures generated offer, campaign, version and reservation identifiers. Use separate idempotency keys for successful and failed checkout. Change the relevant key before repeating the same reservation request.
 
-The create requests capture generated IDs and versions into the selected Bruno environment. Checkout requests use separate successIdempotencyKey and failedIdempotencyKey values from the Local environment, and capture the returned reservation code. Change the relevant key before repeating a reservation request.
-
-**Important:** The successful and failed checkout folders create separate reservations. Do not confirm and release the same reservation. V1 does not yet have JWT authentication; keep admin and internal endpoints on a trusted local/private network.
-
-## Local environment defaults
-
-- `catalogBaseUrl`: `http://localhost:8081`
-- `redemptionBaseUrl`: `http://localhost:8082`
-
-Edit `environments/Local.bru` for your local ports or test data.
+V1 has no JWT authentication yet. Keep admin and internal endpoints on a trusted local/private network.

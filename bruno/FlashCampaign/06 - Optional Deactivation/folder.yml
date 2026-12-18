@@ -1,0 +1,14 @@
+{
+  "info": {
+    "name": "06 - Optional Deactivation",
+    "type": "folder",
+    "seq": 7
+  },
+  "request": {
+    "auth": "inherit"
+  },
+  "docs": {
+    "content": "Optional cleanup requests. Run only after completing checkout scenarios.",
+    "type": "text/markdown"
+  }
+}

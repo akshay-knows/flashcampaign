@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Deactivate Offer",
+    "type": "http",
+    "seq": 3
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{catalogBaseUrl}}/api/v1/admin/offers/{{offerId}}/deactivate",
+    "auth": "inherit",
+    "body": {
+      "type": "none"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Deactivates the offer.",
+    "type": "text/markdown"
+  }
+}

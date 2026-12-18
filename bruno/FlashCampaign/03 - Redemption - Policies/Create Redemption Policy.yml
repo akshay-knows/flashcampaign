@@ -1,0 +1,40 @@
+{
+  "info": {
+    "name": "Create Redemption Policy",
+    "type": "http",
+    "seq": 1
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{redemptionBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/redemption-policy",
+    "auth": "inherit",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "data": "{\n  \"maxRedemptions\": 1000,\n  \"maxPerCustomer\": 5\n}"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Creates campaign-wide and per-customer redemption limits.",
+    "type": "text/markdown"
+  }
+}

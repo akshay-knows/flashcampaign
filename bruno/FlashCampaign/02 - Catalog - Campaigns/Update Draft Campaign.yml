@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "Update Draft Campaign",
+    "type": "http",
+    "seq": 4
+  },
+  "http": {
+    "method": "PUT",
+    "url": "{{catalogBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}",
+    "auth": "inherit",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "data": "{\n  \"version\": \"{{campaignVersion}}\",\n  \"campaignName\": \"{{campaignName}} Updated\",\n  \"promoCode\": \"{{promoCode}}\",\n  \"description\": \"Updated by the FlashCampaign Postman collection\",\n  \"startAt\": \"{{campaignStartAt}}\",\n  \"endAt\": \"{{campaignEndAt}}\",\n  \"offerId\": \"{{offerId}}\",\n  \"offerVersionNumber\": \"{{offerVersionNumber}}\"\n}"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "after-response",
+        "code": "const responseData = res.getBody();\nif (responseData && responseData.version !== undefined) {\n  bru.setEnvVar(\"campaignVersion\", String(responseData.version));\n}"
+      },
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Updates a DRAFT campaign. The version value is for optimistic locking; this request uses campaignVersion captured when the campaign was created.",
+    "type": "text/markdown"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Redemption - Health",
+    "type": "http",
+    "seq": 5
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{redemptionBaseUrl}}/actuator/health",
+    "auth": "inherit",
+    "body": {
+      "type": "none"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Checks that Promotion Redemption Service is running.",
+    "type": "text/markdown"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "info": {
+    "name": "Clone Campaign",
+    "type": "http",
+    "seq": 9
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{catalogBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/clone",
+    "auth": "inherit",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "data": "{\n  \"campaignCode\": \"{{cloneCampaignCode}}\",\n  \"campaignName\": \"{{cloneCampaignName}}\",\n  \"promoCode\": \"{{clonePromoCode}}\",\n  \"description\": \"Cloned by the FlashCampaign Postman collection\",\n  \"startAt\": \"{{cloneStartAt}}\",\n  \"endAt\": \"{{cloneEndAt}}\"\n}"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Creates a new campaign based on the source campaign. Uses cloneCampaignCode and clonePromoCode from the environment.",
+    "type": "text/markdown"
+  }
+}

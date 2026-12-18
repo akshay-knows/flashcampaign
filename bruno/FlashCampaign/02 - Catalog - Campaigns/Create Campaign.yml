@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "Create Campaign",
+    "type": "http",
+    "seq": 1
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{catalogBaseUrl}}/api/v1/admin/campaigns",
+    "auth": "inherit",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "data": "{\n  \"campaignCode\": \"{{campaignCode}}\",\n  \"campaignName\": \"{{campaignName}}\",\n  \"promoCode\": \"{{promoCode}}\",\n  \"description\": \"Campaign created by the FlashCampaign Postman collection\",\n  \"startAt\": \"{{campaignStartAt}}\",\n  \"endAt\": \"{{campaignEndAt}}\",\n  \"offerId\": \"{{offerId}}\",\n  \"offerVersionNumber\": \"{{offerVersionNumber}}\"\n}"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "after-response",
+        "code": "const responseData = res.getBody();\nif (responseData && responseData.id !== undefined) {\n  bru.setEnvVar(\"campaignId\", String(responseData.id));\n}\nif (responseData && responseData.version !== undefined) {\n  bru.setEnvVar(\"campaignVersion\", String(responseData.version));\n}"
+      },
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Creates a DRAFT campaign linked to offerId and offerVersionNumber. Saves campaignId and campaignVersion.",
+    "type": "text/markdown"
+  }
+}

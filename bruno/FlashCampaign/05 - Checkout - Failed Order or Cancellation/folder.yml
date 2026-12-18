@@ -1,0 +1,14 @@
+{
+  "info": {
+    "name": "05 - Checkout - Failed Order or Cancellation",
+    "type": "folder",
+    "seq": 6
+  },
+  "request": {
+    "auth": "inherit"
+  },
+  "docs": {
+    "content": "Alternative checkout flow: reserve a promotion and release it after payment failure or cancellation.",
+    "type": "text/markdown"
+  }
+}

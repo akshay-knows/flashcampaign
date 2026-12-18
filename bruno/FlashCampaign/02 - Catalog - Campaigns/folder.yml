@@ -1,0 +1,14 @@
+{
+  "info": {
+    "name": "02 - Catalog - Campaigns",
+    "type": "folder",
+    "seq": 3
+  },
+  "request": {
+    "auth": "inherit"
+  },
+  "docs": {
+    "content": "Create, update, activate and inspect campaigns in the Promotion Catalog Service.",
+    "type": "text/markdown"
+  }
+}

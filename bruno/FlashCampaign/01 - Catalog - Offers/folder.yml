@@ -1,0 +1,14 @@
+{
+  "info": {
+    "name": "01 - Catalog - Offers",
+    "type": "folder",
+    "seq": 2
+  },
+  "request": {
+    "auth": "inherit"
+  },
+  "docs": {
+    "content": "Create and inspect immutable offer terms in the Promotion Catalog Service.",
+    "type": "text/markdown"
+  }
+}

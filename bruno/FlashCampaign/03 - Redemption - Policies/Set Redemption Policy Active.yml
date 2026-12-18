@@ -1,0 +1,40 @@
+{
+  "info": {
+    "name": "Set Redemption Policy Active",
+    "type": "http",
+    "seq": 4
+  },
+  "http": {
+    "method": "PATCH",
+    "url": "{{redemptionBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/redemption-policy/status",
+    "auth": "inherit",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "data": "{\n  \"status\": \"ACTIVE\"\n}"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Ensures the policy is ACTIVE so new reservations can be created.",
+    "type": "text/markdown"
+  }
+}

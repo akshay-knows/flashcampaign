@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "Create Offer",
+    "type": "http",
+    "seq": 1
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{catalogBaseUrl}}/api/v1/admin/offers",
+    "auth": "inherit",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "data": "{\n  \"offerCode\": \"{{offerCode}}\",\n  \"offerName\": \"{{offerName}}\",\n  \"description\": \"Offer created by the FlashCampaign Postman collection\",\n  \"initialVersion\": {\n    \"offerType\": \"PERCENTAGE\",\n    \"discountValue\": 20,\n    \"currency\": \"INR\",\n    \"minimumCartValue\": 500,\n    \"maximumDiscountAmount\": 500\n  }\n}"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "after-response",
+        "code": "const responseData = res.getBody();\nif (responseData && responseData.id !== undefined) {\n  bru.setEnvVar(\"offerId\", String(responseData.id));\n}\nif (responseData && responseData.latestVersionNumber !== undefined) {\n  bru.setEnvVar(\"offerVersionNumber\", String(responseData.latestVersionNumber));\n}"
+      },
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Creates an offer and its initial immutable version. Saves offerId and offerVersionNumber from the response.",
+    "type": "text/markdown"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Catalog - Swagger UI",
+    "type": "http",
+    "seq": 3
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{catalogBaseUrl}}/swagger-ui/index.html",
+    "auth": "inherit",
+    "body": {
+      "type": "none"
+    }
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"HTTP response is successful\", function () {\n  expect(res.getStatus()).to.be.within(200, 299);\n});"
+      }
+    ]
+  },
+  "docs": {
+    "content": "Opens the interactive Swagger UI HTML page. The browser is usually more convenient for this URL.",
+    "type": "text/markdown"
+  }
+}
