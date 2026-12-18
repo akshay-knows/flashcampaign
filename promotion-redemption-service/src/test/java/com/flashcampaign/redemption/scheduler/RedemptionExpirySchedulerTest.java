@@ -5,10 +5,10 @@ import com.flashcampaign.redemption.redemption.repository.RedemptionRepository;
 import com.flashcampaign.redemption.redemption.service.RedemptionLifecycleTransactionService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -28,45 +28,76 @@ class RedemptionExpirySchedulerTest {
     @Mock
     private RedemptionLifecycleTransactionService lifecycleService;
 
-    @InjectMocks
-    private RedemptionExpiryScheduler scheduler;
-
     @Test
-    void expirySchedulerDoesNotCallLifecycleWhenNoCandidatesFound() {
-        // Arrange
+    void expireReservationsQueriesRepositoryAndDoesNothingWhenNoCandidatesExist() {
+        // TEST TYPE: PRIMARY METHOD / EMPTY RESULT EDGE CASE
+        // ARRANGE
         Clock fixedClock = Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC);
-        scheduler = new RedemptionExpiryScheduler(redemptionRepository, lifecycleService, fixedClock);
+        RedemptionExpiryScheduler scheduler =
+                new RedemptionExpiryScheduler(redemptionRepository, lifecycleService, fixedClock);
+        ReflectionTestUtils.setField(scheduler, "batchSize", 100);
+        LocalDateTime now = LocalDateTime.of(2027, 1, 1, 10, 0);
         when(redemptionRepository.findExpiredReservationCodes(
-                RedemptionStatus.RESERVED, LocalDateTime.of(2027, 1, 1, 10, 0), PageRequest.of(0, 100)))
-                .thenReturn(List.of());
+                RedemptionStatus.RESERVED, now, PageRequest.of(0, 100))).thenReturn(List.of());
 
-        // Act
+        // ACT
         scheduler.expireReservations();
 
-        // Assert / Verify
+        // ASSERT
         verify(redemptionRepository).findExpiredReservationCodes(
-                RedemptionStatus.RESERVED, LocalDateTime.of(2027, 1, 1, 10, 0), PageRequest.of(0, 100));
+                RedemptionStatus.RESERVED, now, PageRequest.of(0, 100));
+        // VERIFY
         verifyNoInteractions(lifecycleService);
     }
 
     @Test
-    void expirySchedulerProcessesEveryCandidateEvenWhenOneFails() {
-        // Arrange
+    void expireReservationsAttemptsEveryCandidateAndContinuesAfterOneFailure() {
+        // TEST TYPE: NEGATIVE / RESILIENCE TEST
+        // ARRANGE
         Clock fixedClock = Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC);
-        scheduler = new RedemptionExpiryScheduler(redemptionRepository, lifecycleService, fixedClock);
+        RedemptionExpiryScheduler scheduler =
+                new RedemptionExpiryScheduler(redemptionRepository, lifecycleService, fixedClock);
+        ReflectionTestUtils.setField(scheduler, "batchSize", 100);
+        LocalDateTime now = LocalDateTime.of(2027, 1, 1, 10, 0);
         when(redemptionRepository.findExpiredReservationCodes(
-                RedemptionStatus.RESERVED, LocalDateTime.of(2027, 1, 1, 10, 0), PageRequest.of(0, 100)))
+                RedemptionStatus.RESERVED, now, PageRequest.of(0, 100)))
                 .thenReturn(List.of("RSV-1", "RSV-2", "RSV-3"));
         when(lifecycleService.expireIfDue("RSV-1")).thenReturn(true);
-        when(lifecycleService.expireIfDue("RSV-2")).thenThrow(new RuntimeException("temporary persistence failure"));
+        when(lifecycleService.expireIfDue("RSV-2"))
+                .thenThrow(new RuntimeException("temporary persistence failure"));
         when(lifecycleService.expireIfDue("RSV-3")).thenReturn(false);
 
-        // Act
-        assertDoesNotThrow(() -> scheduler.expireReservations());
+        // ACT
+        assertDoesNotThrow(scheduler::expireReservations);
 
-        // Assert / Verify
+        // ASSERT
         verify(lifecycleService).expireIfDue("RSV-1");
         verify(lifecycleService).expireIfDue("RSV-2");
         verify(lifecycleService).expireIfDue("RSV-3");
+        // VERIFY
+        verify(redemptionRepository).findExpiredReservationCodes(
+                RedemptionStatus.RESERVED, now, PageRequest.of(0, 100));
+    }
+
+    @Test
+    void expireReservationsUsesConfiguredBatchSize() {
+        // TEST TYPE: EDGE-CASE TEST - configurable scheduler batch size
+        // ARRANGE
+        Clock fixedClock = Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC);
+        RedemptionExpiryScheduler scheduler =
+                new RedemptionExpiryScheduler(redemptionRepository, lifecycleService, fixedClock);
+        ReflectionTestUtils.setField(scheduler, "batchSize", 25);
+        LocalDateTime now = LocalDateTime.of(2027, 1, 1, 10, 0);
+        when(redemptionRepository.findExpiredReservationCodes(
+                RedemptionStatus.RESERVED, now, PageRequest.of(0, 25))).thenReturn(List.of());
+
+        // ACT
+        scheduler.expireReservations();
+
+        // ASSERT
+        verify(redemptionRepository).findExpiredReservationCodes(
+                RedemptionStatus.RESERVED, now, PageRequest.of(0, 25));
+        // VERIFY
+        verifyNoInteractions(lifecycleService);
     }
 }
