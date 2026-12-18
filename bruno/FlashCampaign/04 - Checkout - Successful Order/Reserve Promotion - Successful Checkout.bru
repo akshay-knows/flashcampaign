@@ -1,4 +1,4 @@
-// Reserves promo capacity and calculates the discount. Generates a fresh Idempotency-Key and saves reservationCode as successReservationCode.
+// Reserves promo capacity, calculates the discount and saves the reservation code.
 meta {
   name: Reserve Promotion - Successful Checkout
   type: http
@@ -21,11 +21,10 @@ body:json {
     "customerId": "{{customerId}}",
     "promoCode": "{{promoCode}}",
     "cartReference": "{{successfulCartReference}}",
-    "cartAmount": "2500.00",
+    "cartAmount": {{cartAmount}},
     "currency": "INR"
   }
 }
-
 
 script:post-response {
   const responseData = res.getBody();

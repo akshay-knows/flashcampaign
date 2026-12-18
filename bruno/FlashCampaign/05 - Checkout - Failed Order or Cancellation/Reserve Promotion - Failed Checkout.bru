@@ -21,11 +21,10 @@ body:json {
     "customerId": "{{customerId}}",
     "promoCode": "{{promoCode}}",
     "cartReference": "{{failedCartReference}}",
-    "cartAmount": "2500.00",
+    "cartAmount": {{cartAmount}},
     "currency": "INR"
   }
 }
-
 
 script:post-response {
   const responseData = res.getBody();
