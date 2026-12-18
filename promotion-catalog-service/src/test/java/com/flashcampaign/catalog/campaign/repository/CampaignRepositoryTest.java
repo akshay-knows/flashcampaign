@@ -79,7 +79,9 @@ class CampaignRepositoryTest {
         assertThat(result).isPresent();
         assertThat(result.get().getId()).isEqualTo(campaign.getId());
         assertThat(result.get().getCampaignName()).isEqualTo("Summer Sale");
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findByCampaignCode_shouldReturnEmpty_whenCampaignDoesNotExist() {
@@ -91,7 +93,9 @@ class CampaignRepositoryTest {
 
         // ASSERT
         assertThat(result).isEmpty();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // FIND BY PROMO CODE
@@ -135,7 +139,9 @@ class CampaignRepositoryTest {
         assertThat(result).isPresent();
         assertThat(result.get().getId()).isEqualTo(campaign.getId());
         assertThat(result.get().getCampaignCode()).isEqualTo("CAM-FIND-PROMO");
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findByPromoCode_shouldReturnEmpty_whenPromoCodeDoesNotExist() {
@@ -147,7 +153,9 @@ class CampaignRepositoryTest {
 
         // ASSERT
         assertThat(result).isEmpty();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // EXISTS QUERIES
@@ -190,7 +198,9 @@ class CampaignRepositoryTest {
         // ASSERT
         assertThat(exists).isTrue();
         assertThat(doesNotExist).isFalse();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void existsByPromoCode_shouldReturnTrueForExistingCodeAndFalseForUnknownCode() {
@@ -229,7 +239,9 @@ class CampaignRepositoryTest {
         // ASSERT
         assertThat(exists).isTrue();
         assertThat(doesNotExist).isFalse();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void existsByPromoCodeAndCampaignCodeNot_shouldDetectAnotherCampaignButExcludeSameCampaign() {
@@ -276,7 +288,9 @@ class CampaignRepositoryTest {
         // ASSERT
         assertThat(sameCampaignIsExcluded).isFalse();
         assertThat(anotherCampaignHasThisPromoCode).isTrue();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // FIND BY STATUS WITH PAGINATION
@@ -348,7 +362,9 @@ class CampaignRepositoryTest {
         assertThat(result.getTotalPages()).isEqualTo(2);
         assertThat(result.getContent())
                 .allMatch(campaign -> campaign.getStatus() == CampaignStatus.ACTIVE);
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // FIND ACTIVE CAMPAIGNS WITHIN A TIME WINDOW
@@ -456,7 +472,9 @@ class CampaignRepositoryTest {
                         "CAM-WINDOW-END-BOUNDARY",
                         "CAM-WINDOW-CURRENT"
                 );
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // SPECIFICATION: NULL FILTERS
@@ -512,7 +530,9 @@ class CampaignRepositoryTest {
 
         // ASSERT
         assertThat(result.getTotalElements()).isEqualTo(2);
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // SPECIFICATION: INDIVIDUAL FILTERS
@@ -573,7 +593,9 @@ class CampaignRepositoryTest {
         assertThat(result.getContent())
                 .extracting(Campaign::getCampaignCode)
                 .containsExactly("CAM-SPEC-STATUS-ACTIVE");
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findAllWithSpecification_shouldFilterCampaignNameCaseInsensitively() {
@@ -630,7 +652,9 @@ class CampaignRepositoryTest {
         assertThat(result.getContent())
                 .extracting(Campaign::getCampaignCode)
                 .containsExactly("CAM-SPEC-NAME-MATCH");
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findAllWithSpecification_shouldFilterByStartDateFromInclusively() {
@@ -699,7 +723,9 @@ class CampaignRepositoryTest {
         assertThat(result.getContent())
                 .extracting(Campaign::getCampaignCode)
                 .containsExactlyInAnyOrder("CAM-SPEC-START-AT", "CAM-SPEC-START-AFTER");
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findAllWithSpecification_shouldFilterByEndDateUntilInclusively() {
@@ -768,7 +794,9 @@ class CampaignRepositoryTest {
         assertThat(result.getContent())
                 .extracting(Campaign::getCampaignCode)
                 .containsExactlyInAnyOrder("CAM-SPEC-END-BEFORE", "CAM-SPEC-END-AT");
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // SPECIFICATION: COMBINED FILTERS
@@ -865,5 +893,7 @@ class CampaignRepositoryTest {
         assertThat(result.getContent())
                 .extracting(Campaign::getCampaignCode)
                 .containsExactly("CAM-SPEC-COMBINED-MATCH");
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 }
