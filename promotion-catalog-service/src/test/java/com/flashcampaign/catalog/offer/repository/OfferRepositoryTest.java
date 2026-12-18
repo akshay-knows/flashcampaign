@@ -38,7 +38,9 @@ class OfferRepositoryTest {
         assertThat(result.get().getId()).isEqualTo(offer.getId());
         assertThat(result.get().getOfferName()).isEqualTo("Summer Discount");
         assertThat(result.get().getStatus()).isEqualTo(OfferStatus.ACTIVE);
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findByOfferCode_shouldReturnEmpty_whenOfferDoesNotExist() {
@@ -50,7 +52,9 @@ class OfferRepositoryTest {
 
         // ASSERT
         assertThat(result).isEmpty();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // EXISTS BY OFFER CODE
@@ -73,5 +77,7 @@ class OfferRepositoryTest {
         // ASSERT
         assertThat(exists).isTrue();
         assertThat(doesNotExist).isFalse();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 }
