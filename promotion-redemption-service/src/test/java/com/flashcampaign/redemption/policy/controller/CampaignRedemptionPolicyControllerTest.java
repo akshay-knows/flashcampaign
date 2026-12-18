@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(CampaignRedemptionPolicyController.class)
+@WebMvcTest(value = CampaignRedemptionPolicyController.class, properties = "services.catalog.base-url=http://localhost:8081")
 class CampaignRedemptionPolicyControllerTest {
 
     @Autowired private MockMvc mvc;
