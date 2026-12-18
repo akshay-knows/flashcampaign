@@ -153,7 +153,8 @@ class RedemptionReservationTransactionServiceTest {
         when(redemptionRepository.findByCustomerIdAndIdempotencyKey("CUST-101", "idem-100"))
                 .thenReturn(Optional.of(existing));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IdempotencyConflictException.class, () -> service.reserve(request, "idem-100",
                 "different-hash", new PromotionDetailsResponse(), BigDecimal.ONE));
         // VERIFY
@@ -175,7 +176,8 @@ class RedemptionReservationTransactionServiceTest {
                 .thenReturn(Optional.empty());
         when(policyRepository.findByCampaignCodeForUpdate("CMP-MISSING")).thenReturn(Optional.empty());
 
-        // ACT / ASSERT - policy does not exist
+        // ACT
+        // ASSERT
         assertThrows(ResourceNotFoundException.class,
                 () -> service.reserve(request, "idem-1", "hash", missingPromotion, BigDecimal.ONE));
 
@@ -189,7 +191,8 @@ class RedemptionReservationTransactionServiceTest {
                 .thenReturn(Optional.empty());
         when(policyRepository.findByCampaignCodeForUpdate("CMP-INACTIVE")).thenReturn(Optional.of(inactive));
 
-        // ACT / ASSERT - policy is inactive
+        // ACT
+        // ASSERT
         assertThrows(RedemptionConflictException.class,
                 () -> service.reserve(request, "idem-2", "hash", inactivePromotion, BigDecimal.ONE));
 
@@ -215,7 +218,8 @@ class RedemptionReservationTransactionServiceTest {
                 .thenReturn(Optional.empty());
         when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.of(policy));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(PromotionEligibilityException.class,
                 () -> service.reserve(request, "idem-1", "hash", promotion, BigDecimal.ONE));
         // VERIFY
@@ -245,7 +249,8 @@ class RedemptionReservationTransactionServiceTest {
         when(usageRepository.findByCampaignCodeAndCustomerIdForUpdate("CMP-1", "CUST-101"))
                 .thenReturn(Optional.of(usage));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(PromotionEligibilityException.class,
                 () -> service.reserve(request, "idem-1", "hash", promotion, BigDecimal.ONE));
         // VERIFY
@@ -274,7 +279,8 @@ class RedemptionReservationTransactionServiceTest {
         when(usageRepository.findByCampaignCodeAndCustomerIdForUpdate("CMP-1", "CUST-101"))
                 .thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalStateException.class,
                 () -> service.reserve(request, "idem-1", "hash", promotion, BigDecimal.ONE));
         // VERIFY
@@ -302,7 +308,8 @@ class RedemptionReservationTransactionServiceTest {
         when(usageRepository.findByCampaignCodeAndCustomerIdForUpdate("CMP-1", "CUST-101"))
                 .thenReturn(Optional.of(usage));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         for (Duration invalidTtl : new Duration[]{null, Duration.ZERO, Duration.ofSeconds(-1)}) {
             RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
                     policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
@@ -376,7 +383,8 @@ class RedemptionReservationTransactionServiceTest {
         when(usageRepository.findByCampaignCodeAndCustomerIdForUpdate("CMP-1", "CUST-101"))
                 .thenReturn(Optional.of(usage));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(PromotionEligibilityException.class,
                 () -> service.reserve(request, "idem-1", "hash", promotion, BigDecimal.ONE));
         // VERIFY
