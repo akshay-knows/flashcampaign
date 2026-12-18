@@ -13,7 +13,7 @@ post {
 
 headers {
   Content-Type: application/json
-  Idempotency-Key: {{idempotencyKey}}
+  Idempotency-Key: {{failedIdempotencyKey}}
 }
 
 body:json {
@@ -26,9 +26,6 @@ body:json {
   }
 }
 
-script:pre-request {
-  bru.setEnvVar("idempotencyKey", "bruno-release-" + Date.now());
-}
 
 script:post-response {
   const responseData = res.getBody();

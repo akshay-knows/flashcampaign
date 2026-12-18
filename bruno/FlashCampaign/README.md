@@ -24,7 +24,7 @@ Native Bruno collection for the FlashCampaign V1 APIs.
 5. Run **either** the successful checkout folder **or** the failed/cancelled checkout folder.
 6. **06 - Optional Deactivation** — only after checkout testing is complete.
 
-The create requests capture generated IDs and versions into the selected Bruno environment. Checkout reservation requests generate a fresh idempotency key and capture the returned reservation code.
+The create requests capture generated IDs and versions into the selected Bruno environment. Checkout requests use separate successIdempotencyKey and failedIdempotencyKey values from the Local environment, and capture the returned reservation code. Change the relevant key before repeating a reservation request.
 
 **Important:** The successful and failed checkout folders create separate reservations. Do not confirm and release the same reservation. V1 does not yet have JWT authentication; keep admin and internal endpoints on a trusted local/private network.
 
