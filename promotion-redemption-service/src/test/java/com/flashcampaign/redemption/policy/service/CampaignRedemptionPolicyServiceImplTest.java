@@ -54,7 +54,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         // ACT
         service.createPolicy(" cmp-1 ", request);
 
-        // ASSERT / VERIFY
+        // ASSERT
+        // VERIFY
         verify(catalogClient).getCampaignByCode("CMP-1");
         verify(policyRepository).existsByCampaignCode("CMP-1");
         verify(policyRepository).saveAndFlush(argThat(policy ->
@@ -74,7 +75,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         CreateCampaignRedemptionPolicyRequest request = new CreateCampaignRedemptionPolicyRequest();
         request.setMaxRedemptions(10); request.setMaxPerCustomer(1);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalArgumentException.class, () -> service.createPolicy("  ", request));
         // VERIFY
         verifyNoInteractions(catalogClient, policyRepository, mapper);
@@ -95,7 +97,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         CreateCampaignRedemptionPolicyRequest perCustomerExceedsTotal = new CreateCampaignRedemptionPolicyRequest();
         perCustomerExceedsTotal.setMaxRedemptions(2); perCustomerExceedsTotal.setMaxPerCustomer(3);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> service.createPolicy("CMP-1", missingTotal)),
@@ -125,7 +128,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         when(catalogClient.getCampaignByCode("CMP-1"))
                 .thenReturn(null, wrongCode, missingStatus);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(CatalogServiceUnavailableException.class,
                         () -> service.createPolicy("CMP-1", request)),
@@ -150,7 +154,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         expiredCampaign.setStatus(CatalogCampaignStatus.EXPIRED);
         when(catalogClient.getCampaignByCode("CMP-1")).thenReturn(expiredCampaign);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalArgumentException.class, () -> service.createPolicy("CMP-1", request));
         // VERIFY
         verify(catalogClient).getCampaignByCode("CMP-1");
@@ -166,7 +171,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         FeignException.NotFound notFound = mock(FeignException.NotFound.class);
         when(catalogClient.getCampaignByCode("CMP-1")).thenThrow(notFound);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(ResourceNotFoundException.class, () -> service.createPolicy("CMP-1", request));
         // VERIFY
         verify(catalogClient).getCampaignByCode("CMP-1");
@@ -183,7 +189,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         when(failure.status()).thenReturn(503);
         when(catalogClient.getCampaignByCode("CMP-1")).thenThrow(failure);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(CatalogServiceUnavailableException.class, () -> service.createPolicy("CMP-1", request));
         // VERIFY
         verify(catalogClient).getCampaignByCode("CMP-1");
@@ -201,7 +208,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         when(catalogClient.getCampaignByCode("CMP-1")).thenReturn(campaign);
         when(policyRepository.existsByCampaignCode("CMP-1")).thenReturn(true);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(ResourceAlreadyExistsException.class, () -> service.createPolicy("CMP-1", request));
         // VERIFY
         verify(policyRepository, never()).saveAndFlush(any());
@@ -221,7 +229,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         when(policyRepository.saveAndFlush(any(CampaignRedemptionPolicy.class)))
                 .thenThrow(new DataIntegrityViolationException("unique key collision"));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(ResourceAlreadyExistsException.class, () -> service.createPolicy("CMP-1", request));
         // VERIFY
         verify(policyRepository).saveAndFlush(any(CampaignRedemptionPolicy.class));
@@ -240,7 +249,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         // ACT
         service.getPolicy(" cmp-1 ");
 
-        // ASSERT / VERIFY
+        // ASSERT
+        // VERIFY
         verify(policyRepository).findByCampaignCode("CMP-1");
         verify(mapper).toResponse(policy);
     }
@@ -251,7 +261,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         // ARRANGE
         when(policyRepository.findByCampaignCode("CMP-404")).thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () -> service.getPolicy(" ")),
                 () -> assertThrows(ResourceNotFoundException.class, () -> service.getPolicy("CMP-404"))
@@ -306,7 +317,8 @@ class CampaignRedemptionPolicyServiceImplTest {
                 .status(PolicyStatus.ACTIVE).build();
         when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.of(policy));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> service.updatePolicy("CMP-1", nullLimit)),
@@ -332,7 +344,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.of(policy));
         when(usageRepository.findMaximumUsageByCampaignCode("CMP-1")).thenReturn(2);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalArgumentException.class, () -> service.updatePolicy("CMP-1", request));
         // VERIFY
         verify(policyRepository, never()).saveAndFlush(any());
@@ -346,7 +359,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         request.setMaxRedemptions(20); request.setMaxPerCustomer(2);
         when(policyRepository.findByCampaignCodeForUpdate("CMP-404")).thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(ResourceNotFoundException.class, () -> service.updatePolicy("CMP-404", request));
         // VERIFY
         verifyNoInteractions(usageRepository, mapper);
@@ -387,7 +401,8 @@ class CampaignRedemptionPolicyServiceImplTest {
         when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.of(activePolicy));
         when(policyRepository.findByCampaignCodeForUpdate("CMP-404")).thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> service.updatePolicyStatus("CMP-1", null)),
