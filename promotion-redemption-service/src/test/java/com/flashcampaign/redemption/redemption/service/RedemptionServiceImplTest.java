@@ -299,6 +299,8 @@ class RedemptionServiceImplTest {
         // ARRANGE
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-1"); request.setPromoCode("SAVE20");
+        request.setCartReference("CART-1"); request.setCartAmount(new BigDecimal("10.00"));
+        request.setCurrency("INR");
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
         promotion.setCampaignCode("CMP-1"); promotion.setPromoCode("SAVE20");
         promotion.setStatus(CatalogCampaignStatus.ACTIVE);
@@ -311,20 +313,21 @@ class RedemptionServiceImplTest {
         when(redemptionRepository.findByCustomerIdAndIdempotencyKey("CUST-1", "key"))
                 .thenReturn(Optional.empty());
         when(catalogClient.getPromotionDetails("SAVE20")).thenReturn(promotion);
-        when(discountCalculator.calculateDiscount(promotion, null, null)).thenReturn(BigDecimal.ONE);
-        when(reservationTransactionService.reserve(eq(request), eq("key"), eq("hash"),
-                eq(promotion), any(BigDecimal.class)))
-                .thenReturn(RedemptionResponse.builder().reservationCode("RSV-1").build());
+        when(discountCalculator.calculateDiscount(promotion, new BigDecimal("10.00"), "INR"))
+                .thenReturn(BigDecimal.ONE);
+        RedemptionResponse expected = RedemptionResponse.builder().reservationCode("RSV-1").build();
+        when(reservationTransactionService.reserve(request, "key", "hash", promotion, BigDecimal.ONE))
+                .thenReturn(expected);
 
         // ACT
         RedemptionResponse response = service.reserveRedemption(request, "key");
 
         // ASSERT
+        assertSame(expected, response);
         assertEquals("RSV-1", response.getReservationCode());
         // VERIFY
-        verify(discountCalculator).calculateDiscount(promotion, null, null);
-        verify(reservationTransactionService).reserve(eq(request), eq("key"), eq("hash"),
-                eq(promotion), any(BigDecimal.class));
+        verify(discountCalculator).calculateDiscount(promotion, new BigDecimal("10.00"), "INR");
+        verify(reservationTransactionService).reserve(request, "key", "hash", promotion, BigDecimal.ONE);
     }
 
     @Test
@@ -391,8 +394,6 @@ class RedemptionServiceImplTest {
                 .thenReturn(BigDecimal.TEN);
         when(reservationTransactionService.reserve(request, "key", "same-hash", promotion, BigDecimal.TEN))
                 .thenThrow(new DataIntegrityViolationException("unique key collision"));
-        Redemption winner = Redemption.builder().customerId("CUST-1").requestHash("same-hash")
-                .reservationCode("RSV-WINNER").build();
         when(mapper.toResponse(any(Redemption.class)))
                 .thenReturn(RedemptionResponse.builder().reservationCode("RSV-WINNER").build());
 
