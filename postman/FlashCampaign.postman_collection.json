@@ -401,28 +401,6 @@
               }
             }
           ]
-        },
-        {
-          "name": "Deactivate Offer (Optional)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "url": "{{catalogBaseUrl}}/api/v1/admin/offers/{{offerId}}/deactivate",
-            "description": "Optional state-change operation. Do not run before the campaign and checkout flow that depend on this offer."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP response is successful\", function () {",
-                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
-                  "});"
-                ]
-              }
-            }
-          ]
         }
       ]
     },
