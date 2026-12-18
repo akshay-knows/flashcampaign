@@ -136,7 +136,8 @@ class RedemptionServiceImplTest {
         when(redemptionRepository.findByCustomerIdAndIdempotencyKey("CUST-1", "checkout-1"))
                 .thenReturn(Optional.of(existing));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IdempotencyConflictException.class,
                 () -> service.reserveRedemption(request, "checkout-1"));
         // VERIFY
@@ -151,7 +152,8 @@ class RedemptionServiceImplTest {
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-1");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> service.reserveRedemption(request, null)),
@@ -176,7 +178,8 @@ class RedemptionServiceImplTest {
                 .thenReturn(Optional.empty());
         when(catalogClient.getPromotionDetails("SAVE20")).thenReturn(null);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(CatalogServiceUnavailableException.class,
                 () -> service.reserveRedemption(request, "key"));
         // VERIFY
@@ -198,7 +201,8 @@ class RedemptionServiceImplTest {
                 .thenReturn(Optional.empty());
         when(catalogClient.getPromotionDetails("SAVE20")).thenReturn(incomplete);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(CatalogServiceUnavailableException.class,
                 () -> service.reserveRedemption(request, "key"));
         // VERIFY
@@ -224,7 +228,8 @@ class RedemptionServiceImplTest {
                 .thenReturn(Optional.empty());
         when(catalogClient.getPromotionDetails("SAVE20")).thenReturn(promotion);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(PromotionEligibilityException.class,
                 () -> service.reserveRedemption(request, "key"));
         // VERIFY
@@ -250,7 +255,8 @@ class RedemptionServiceImplTest {
                 .thenReturn(Optional.empty());
         when(catalogClient.getPromotionDetails("SAVE20")).thenReturn(promotion);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(PromotionEligibilityException.class,
                 () -> service.reserveRedemption(request, "key"));
         // VERIFY
@@ -282,7 +288,8 @@ class RedemptionServiceImplTest {
                     return promotion;
                 });
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(PromotionEligibilityException.class,
                         () -> service.reserveRedemption(request, "key")),
@@ -342,7 +349,8 @@ class RedemptionServiceImplTest {
                 .thenReturn(Optional.empty());
         when(catalogClient.getPromotionDetails("SAVE20")).thenThrow(notFound);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(ResourceNotFoundException.class,
                 () -> service.reserveRedemption(request, "key"));
         // VERIFY
@@ -362,7 +370,8 @@ class RedemptionServiceImplTest {
                 .thenReturn(Optional.empty());
         when(catalogClient.getPromotionDetails("SAVE20")).thenThrow(catalogFailure);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(CatalogServiceUnavailableException.class,
                 () -> service.reserveRedemption(request, "key"));
         // VERIFY
@@ -433,7 +442,8 @@ class RedemptionServiceImplTest {
         when(reservationTransactionService.reserve(request, "key", "hash", promotion, BigDecimal.TEN))
                 .thenThrow(collision);
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertSame(collision, assertThrows(DataIntegrityViolationException.class,
                 () -> service.reserveRedemption(request, "key")));
         // VERIFY
@@ -467,7 +477,8 @@ class RedemptionServiceImplTest {
         when(reservationTransactionService.reserve(request, "key", "this-request-hash",
                 promotion, BigDecimal.TEN)).thenThrow(new DataIntegrityViolationException("collision"));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IdempotencyConflictException.class,
                 () -> service.reserveRedemption(request, "key"));
         // VERIFY
@@ -502,7 +513,8 @@ class RedemptionServiceImplTest {
         when(redemptionRepository.findByReservationCodeAndCustomerId("RSV-MISSING", "CUST-1"))
                 .thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> service.getReservation(" ", "CUST-1")),
