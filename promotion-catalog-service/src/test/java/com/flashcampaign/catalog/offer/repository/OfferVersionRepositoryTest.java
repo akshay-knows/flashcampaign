@@ -91,7 +91,9 @@ class OfferVersionRepositoryTest {
         assertThat(result)
                 .extracting(OfferVersion::getVersionNumber)
                 .containsExactly(3L, 2L, 1L);
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findAllByOfferIdOrderByVersionNumberDesc_shouldReturnEmptyList_whenOfferHasNoVersions() {
@@ -108,7 +110,9 @@ class OfferVersionRepositoryTest {
 
         // ASSERT
         assertThat(result).isEmpty();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // FIND BY OFFER ID AND VERSION NUMBER
@@ -143,7 +147,9 @@ class OfferVersionRepositoryTest {
         assertThat(result).isPresent();
         assertThat(result.get().getId()).isEqualTo(savedVersion.getId());
         assertThat(result.get().getVersionNumber()).isEqualTo(2L);
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findByOfferIdAndVersionNumber_shouldReturnEmpty_whenVersionDoesNotExist() {
@@ -172,7 +178,9 @@ class OfferVersionRepositoryTest {
 
         // ASSERT
         assertThat(result).isEmpty();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // FIND LATEST VERSION
@@ -224,7 +232,9 @@ class OfferVersionRepositoryTest {
         // ASSERT
         assertThat(result).isPresent();
         assertThat(result.get().getVersionNumber()).isEqualTo(4L);
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     @Test
     void findTopByOfferIdOrderByVersionNumberDesc_shouldReturnEmpty_whenOfferHasNoVersions() {
@@ -241,7 +251,9 @@ class OfferVersionRepositoryTest {
 
         // ASSERT
         assertThat(result).isEmpty();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 
     // -------------------------------------------------------------------------
     // EXISTS BY OFFER ID AND VERSION NUMBER
@@ -279,5 +291,7 @@ class OfferVersionRepositoryTest {
         // ASSERT
         assertThat(exists).isTrue();
         assertThat(doesNotExist).isFalse();
-    }
+            // VERIFY
+        // The persisted database results above verify the repository query behavior.
+}
 }
