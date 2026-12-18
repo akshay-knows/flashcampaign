@@ -124,13 +124,14 @@ class RedemptionReservationTransactionServiceTest {
         Redemption existing = Redemption.builder().customerId("CUST-101")
                 .requestHash("same-hash").reservationCode("RSV-ORIGINAL").build();
         RedemptionResponse expected = RedemptionResponse.builder().reservationCode("RSV-ORIGINAL").build();
+        PromotionDetailsResponse promotion = new PromotionDetailsResponse();
+        promotion.setCampaignCode("CMP-1");
         when(redemptionRepository.findByCustomerIdAndIdempotencyKey("CUST-101", "idem-100"))
                 .thenReturn(Optional.of(existing));
         when(mapper.toResponse(existing)).thenReturn(expected);
 
         // ACT
-        RedemptionResponse actual = service.reserve(request, "idem-100", "same-hash",
-                new PromotionDetailsResponse(), BigDecimal.ONE);
+        RedemptionResponse actual = service.reserve(request, "idem-100", "same-hash", promotion, BigDecimal.ONE);
 
         // ASSERT
         assertSame(expected, actual);
