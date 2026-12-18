@@ -50,11 +50,19 @@ class CampaignRedemptionPolicyServiceImplTest {
         when(catalogClient.getCampaignByCode("CMP-1")).thenReturn(campaign);
         when(policyRepository.existsByCampaignCode("CMP-1")).thenReturn(false);
         when(policyRepository.saveAndFlush(any(CampaignRedemptionPolicy.class))).thenReturn(saved);
+        when(mapper.toResponse(saved)).thenReturn(
+                com.flashcampaign.redemption.policy.dto.response.CampaignRedemptionPolicyResponse.builder()
+                        .campaignCode("CMP-1").maxRedemptions(100).maxPerCustomer(2)
+                        .status(PolicyStatus.ACTIVE).build());
 
         // ACT
-        service.createPolicy(" cmp-1 ", request);
+        var actual = service.createPolicy(" cmp-1 ", request);
 
         // ASSERT
+        assertNotNull(actual);
+        assertEquals("CMP-1", actual.getCampaignCode());
+        assertEquals(100, actual.getMaxRedemptions());
+        assertEquals(2, actual.getMaxPerCustomer());
         // VERIFY
         verify(catalogClient).getCampaignByCode("CMP-1");
         verify(policyRepository).existsByCampaignCode("CMP-1");
