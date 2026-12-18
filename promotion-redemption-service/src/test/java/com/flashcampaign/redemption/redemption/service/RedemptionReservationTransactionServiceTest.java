@@ -332,6 +332,10 @@ class RedemptionReservationTransactionServiceTest {
         ReflectionTestUtils.setField(service, "reservationTtl", Duration.ofMinutes(10));
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
+        request.setPromoCode("SAVE20");
+        request.setCartReference("CART-1");
+        request.setCartAmount(new BigDecimal("100.00"));
+        request.setCurrency("INR");
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
         promotion.setCampaignCode("CMP-1");
         promotion.setEndAt(LocalDateTime.of(2027, 1, 1, 10, 5));
