@@ -156,7 +156,8 @@ class RedemptionLifecycleTransactionServiceTest {
         ConfirmRedemptionRequest request = new ConfirmRedemptionRequest();
         request.setOrderReference("ORDER-10");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(RedemptionConflictException.class, () -> service.confirm("RSV-1", request));
         // VERIFY
         verify(redemptionRepository, never()).saveAndFlush(any());
@@ -182,7 +183,8 @@ class RedemptionLifecycleTransactionServiceTest {
         ConfirmRedemptionRequest request = new ConfirmRedemptionRequest();
         request.setOrderReference("ORDER-1");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(RedemptionConflictException.class, () -> service.confirm("RSV-1", request));
         // VERIFY
         verify(redemptionRepository, never()).saveAndFlush(any());
@@ -210,7 +212,8 @@ class RedemptionLifecycleTransactionServiceTest {
         ConfirmRedemptionRequest request = new ConfirmRedemptionRequest();
         request.setOrderReference("ORDER-1");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(ReservationExpiredException.class, () -> service.confirm("RSV-1", request));
 
         // VERIFY
@@ -251,7 +254,8 @@ class RedemptionLifecycleTransactionServiceTest {
         ConfirmRedemptionRequest request = new ConfirmRedemptionRequest();
         request.setOrderReference("ORDER-1");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalStateException.class, () -> service.confirm("RSV-1", request));
         // VERIFY
         verify(policyRepository, never()).save(any());
@@ -438,7 +442,8 @@ class RedemptionLifecycleTransactionServiceTest {
         ReleaseRedemptionRequest request = new ReleaseRedemptionRequest();
         request.setReason("CANCELLED");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalStateException.class, () -> service.release("RSV-1", request));
         // VERIFY
         verify(policyRepository, never()).save(any());
@@ -562,7 +567,8 @@ class RedemptionLifecycleTransactionServiceTest {
         when(redemptionRepository.findByReservationCodeForUpdate("RSV-1"))
                 .thenReturn(Optional.of(redemption));
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalStateException.class, () -> service.expireIfDue("RSV-1"));
         // VERIFY
         verify(policyRepository, never()).save(any());
@@ -580,7 +586,8 @@ class RedemptionLifecycleTransactionServiceTest {
         ReleaseRedemptionRequest releaseRequest = new ReleaseRedemptionRequest();
         releaseRequest.setReason("CANCELLED");
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertAll(
                 () -> assertThrows(ResourceNotFoundException.class,
                         () -> service.confirm("RSV-MISSING", confirmRequest)),
@@ -603,7 +610,8 @@ class RedemptionLifecycleTransactionServiceTest {
         when(redemptionRepository.findByReservationCode("RSV-1")).thenReturn(Optional.of(snapshot));
         when(policyRepository.findByCampaignCodeForUpdate("CMP-1")).thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalStateException.class, () -> service.expireIfDue("RSV-1"));
         // VERIFY
         verifyNoInteractions(usageRepository, mapper);
@@ -622,7 +630,8 @@ class RedemptionLifecycleTransactionServiceTest {
         when(usageRepository.findByCampaignCodeAndCustomerIdForUpdate("CMP-1", "CUST-1"))
                 .thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(IllegalStateException.class, () -> service.expireIfDue("RSV-1"));
         // VERIFY
         verify(redemptionRepository, never()).findByReservationCodeForUpdate(anyString());
@@ -644,7 +653,8 @@ class RedemptionLifecycleTransactionServiceTest {
                         .customerId("CUST-1").build()));
         when(redemptionRepository.findByReservationCodeForUpdate("RSV-1")).thenReturn(Optional.empty());
 
-        // ACT / ASSERT
+        // ACT
+        // ASSERT
         assertThrows(ResourceNotFoundException.class, () -> service.expireIfDue("RSV-1"));
         // VERIFY
         verify(redemptionRepository, never()).saveAndFlush(any());
