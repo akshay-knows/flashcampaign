@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(RedemptionController.class)
+@WebMvcTest(value = RedemptionController.class, properties = "services.catalog.base-url=http://localhost:8081")
 class RedemptionControllerTest {
 
     @Autowired private MockMvc mvc;
