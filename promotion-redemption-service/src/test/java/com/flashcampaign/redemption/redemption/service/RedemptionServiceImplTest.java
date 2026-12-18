@@ -19,6 +19,8 @@ import com.flashcampaign.redemption.redemption.repository.RedemptionRepository;
 import feign.FeignException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -565,4 +567,60 @@ class RedemptionServiceImplTest {
         verify(lifecycleService).release("RSV-1", request);
         verifyNoInteractions(redemptionRepository, mapper);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "campaignCode", "promoCode", "status", "startAt", "endAt",
+            "offerVersionNumber", "offerType", "discountValue", "currency", "minimumCartValue"
+    })
+    void reserveRedemptionRejectsPromotionWhenEachRequiredCatalogFieldIsMissing(String missingField) {
+        // TEST TYPE: PARAMETERIZED NEGATIVE TEST - each required Catalog contract field
+        // ARRANGE
+        CreateRedemptionRequest request = new CreateRedemptionRequest();
+        request.setCustomerId("CUST-1");
+        request.setPromoCode("SAVE20");
+        request.setCartReference("CART-1");
+        request.setCartAmount(new BigDecimal("100.00"));
+        request.setCurrency("INR");
+
+        PromotionDetailsResponse promotion = new PromotionDetailsResponse();
+        promotion.setCampaignCode("CMP-1");
+        promotion.setPromoCode("SAVE20");
+        promotion.setStatus(CatalogCampaignStatus.ACTIVE);
+        promotion.setStartAt(LocalDateTime.of(2027, 1, 1, 9, 0));
+        promotion.setEndAt(LocalDateTime.of(2027, 1, 1, 11, 0));
+        promotion.setOfferVersionNumber(1L);
+        promotion.setOfferType(OfferType.FLAT);
+        promotion.setDiscountValue(BigDecimal.TEN);
+        promotion.setCurrency("INR");
+        promotion.setMinimumCartValue(BigDecimal.ONE);
+
+        switch (missingField) {
+            case "campaignCode" -> promotion.setCampaignCode(null);
+            case "promoCode" -> promotion.setPromoCode(null);
+            case "status" -> promotion.setStatus(null);
+            case "startAt" -> promotion.setStartAt(null);
+            case "endAt" -> promotion.setEndAt(null);
+            case "offerVersionNumber" -> promotion.setOfferVersionNumber(null);
+            case "offerType" -> promotion.setOfferType(null);
+            case "discountValue" -> promotion.setDiscountValue(null);
+            case "currency" -> promotion.setCurrency(null);
+            case "minimumCartValue" -> promotion.setMinimumCartValue(null);
+            default -> fail("Unexpected field name: " + missingField);
+        }
+
+        when(requestHasher.generateHash(request)).thenReturn("hash");
+        when(redemptionRepository.findByCustomerIdAndIdempotencyKey("CUST-1", "key"))
+                .thenReturn(Optional.empty());
+        when(catalogClient.getPromotionDetails("SAVE20")).thenReturn(promotion);
+
+        // ACT
+        // ASSERT
+        assertThrows(CatalogServiceUnavailableException.class,
+                () -> service.reserveRedemption(request, "key"));
+        // VERIFY
+        verify(catalogClient).getPromotionDetails("SAVE20");
+        verifyNoInteractions(discountCalculator, reservationTransactionService);
+    }
+
 }
