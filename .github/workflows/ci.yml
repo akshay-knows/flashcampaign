@@ -1,5 +1,6 @@
 name: FlashCampaign CI
 # Each service runs independently so both reports are available even if one job fails.
+# This workflow verifies the complete unit-test suite in both Maven projects.
 
 on:
   push:
