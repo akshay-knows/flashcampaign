@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashCampaign API Directory</title>
+    <style>
+        :root { font-family: Inter, Segoe UI, Arial, sans-serif; color: #172033; background: #f4f6fa; }
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        header { padding: 30px max(22px, calc((100% - 1120px) / 2)); color: #fff; background: #172554; }
+        header .eyebrow { color: #bfdbfe; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 700; }
+        h1 { margin: 7px 0; font-size: 29px; }
+        header p { margin: 0; color: #dbeafe; }
+        main { max-width: 1120px; margin: 24px auto; padding: 0 20px 48px; }
+        h2 { margin: 30px 0 12px; font-size: 20px; }
+        h3 { margin: 0 0 12px; font-size: 16px; }
+        .intro, .service, .flow-card, .endpoint { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .intro { padding: 18px 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .ports { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pill { background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 700; }
+        .muted { color: #64748b; font-size: 13px; }
+        .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+        .flow-card { padding: 14px; }
+        .flow-card strong { display: block; margin-bottom: 5px; }
+        .number { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-bottom: 9px; border-radius: 50%; background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 12px; }
+        .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+        .service { padding: 16px; }
+        .service p { color: #64748b; font-size: 13px; min-height: 36px; }
+        a { color: #1d4ed8; text-decoration: none; font-weight: 600; }
+        a:hover { text-decoration: underline; }
+        .links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
+        .api-group { margin-top: 14px; }
+        .endpoint { padding: 12px 14px; margin-bottom: 8px; }
+        .endpoint-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .method { display: inline-block; min-width: 58px; text-align: center; border-radius: 5px; padding: 4px 6px; margin-right: 8px; font: 700 11px ui-monospace, Consolas, monospace; }
+        .GET { background: #dcfce7; color: #166534; }
+        .POST { background: #dbeafe; color: #1d4ed8; }
+        .PUT { background: #fef3c7; color: #92400e; }
+        .PATCH { background: #f3e8ff; color: #7e22ce; }
+        code { font: 12px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+        .description { margin: 6px 0 0 68px; color: #64748b; font-size: 12px; }
+        button { border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 7px 10px; color: #334155; cursor: pointer; font-size: 12px; white-space: nowrap; }
+        button:hover { background: #f8fafc; }
+        details { margin: 10px 0 0 68px; color: #475569; font-size: 12px; }
+        summary { cursor: pointer; font-weight: 650; }
+        pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 11px; line-height: 1.5; }
+        .note { margin: 8px 0 0 68px; padding: 9px 11px; border-radius: 7px; background: #f8fafc; color: #475569; font-size: 12px; }
+        footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; }
+        @media (max-width: 620px) {
+            header { padding: 24px 20px; }
+            h1 { font-size: 24px; }
+            .endpoint-top { display: block; }
+            .endpoint-top button { margin: 10px 0 0 68px; }
+            .description, details, .note { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="eyebrow">FlashCampaign · Local development</div>
+    <h1>API Directory</h1>
+    <p>API URLs, service ownership, request examples and the end-to-end redemption flow.</p>
+</header>
+
+<main>
+    <div class="intro">
+        <div>
+            <strong>Local service addresses</strong>
+            <div class="muted">Start both Spring Boot services to use the complete flow.</div>
+        </div>
+        <div class="ports">
+            <span class="pill">Catalog · localhost:8081</span>
+            <span class="pill">Redemption · localhost:8082</span>
+        </div>
+    </div>
+
+    <h2>End-to-end application flow</h2>
+    <div class="flow">
+        <div class="flow-card"><span class="number">1</span><strong>Create Offer</strong><div class="muted">Catalog stores discount terms and an immutable offer version.</div></div>
+        <div class="flow-card"><span class="number">2</span><strong>Create Campaign</strong><div class="muted">Catalog links a campaign and promo code to an offer version.</div></div>
+        <div class="flow-card"><span class="number">3</span><strong>Activate + Set Policy</strong><div class="muted">Activate the campaign, then configure redemption limits.</div></div>
+        <div class="flow-card"><span class="number">4</span><strong>Reserve at Checkout</strong><div class="muted">Redemption validates the promo through Catalog and reserves capacity.</div></div>
+        <div class="flow-card"><span class="number">5</span><strong>Confirm or Release</strong><div class="muted">Order success confirms the reservation; failure or cancellation releases it.</div></div>
+    </div>
+
+    <h2>Service documentation</h2>
+    <div class="services">
+        <div class="service">
+            <h3>Promotion Catalog Service</h3>
+            <p>Owns Offers, immutable Offer Versions and Campaigns.</p>
+            <div class="links">
+                <a href="http://localhost:8081/swagger-ui/index.html" target="_blank" rel="noopener">Swagger UI ↗</a>
+                <a href="http://localhost:8081/v3/api-docs" target="_blank" rel="noopener">OpenAPI JSON ↗</a>
+                <a href="http://localhost:8081/actuator/health" target="_blank" rel="noopener">Health ↗</a>
+                <a href="http://localhost:8081/actuator/info" target="_blank" rel="noopener">Info ↗</a>
+            </div>
+        </div>
+        <div class="service">
+            <h3>Promotion Redemption Service</h3>
+            <p>Owns redemption policies, customer usage, reservations and their lifecycle.</p>
+            <div class="links">
+                <a href="http://localhost:8082/swagger-ui/index.html" target="_blank" rel="noopener">Swagger UI ↗</a>
+                <a href="http://localhost:8082/v3/api-docs" target="_blank" rel="noopener">OpenAPI JSON ↗</a>
+                <a href="http://localhost:8082/actuator/health" target="_blank" rel="noopener">Health ↗</a>
+                <a href="http://localhost:8082/actuator/info" target="_blank" rel="noopener">Info ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <h2>1. Promotion Catalog Service · port 8081</h2>
+    <div class="api-group">
+        <h3>Offer APIs</h3>
+
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/offers</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers">Copy URL</button></div>
+            <p class="description">Create an offer and its initial version. Use the returned offer ID and version when creating a campaign.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "offerCode": "SUMMER2027",
+  "offerName": "Summer Sale Offer",
+  "description": "Summer promotional discount",
+  "initialVersion": {
+    "offerType": "PERCENTAGE",
+    "discountValue": 20.00,
+    "currency": "INR",
+    "minimumCartValue": 500.00,
+    "maximumDiscountAmount": 500.00
+  }
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/offers</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers">Copy URL</button></div><p class="description">List all offers.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/offers/{offerId}</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers/{offerId}">Copy URL</button></div><p class="description">Get an offer by its database ID.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/offers/code/{offerCode}</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers/code/{offerCode}">Copy URL</button></div><p class="description">Get an offer by its business code.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/offers/{offerId}/versions</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers/{offerId}/versions">Copy URL</button></div><p class="description">List all immutable versions of an offer.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/offers/{offerId}/versions/{versionNumber}</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers/{offerId}/versions/{versionNumber}">Copy URL</button></div><p class="description">Get one specific offer version.</p></div>
+
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/offers/{offerId}/versions</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers/{offerId}/versions">Copy URL</button></div>
+            <p class="description">Create a new immutable version for an existing offer.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "offerType": "PERCENTAGE",
+  "discountValue": 25.00,
+  "currency": "INR",
+  "minimumCartValue": 750.00,
+  "maximumDiscountAmount": 600.00
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/offers/{offerId}/activate</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers/{offerId}/activate">Copy URL</button></div><p class="description">Activate an offer. No request body.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/offers/{offerId}/deactivate</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/offers/{offerId}/deactivate">Copy URL</button></div><p class="description">Deactivate an offer. No request body.</p></div>
+    </div>
+
+    <div class="api-group">
+        <h3>Campaign APIs</h3>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/campaigns</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/campaigns">Copy URL</button></div>
+            <p class="description">Create a campaign using an existing offer ID and version. New campaigns start in DRAFT.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "campaignCode": "CMP-SUMMER-001",
+  "campaignName": "Summer Sale 2027",
+  "promoCode": "SUMMER20",
+  "description": "Summer promotional campaign",
+  "startAt": "2027-01-01T00:00:00",
+  "endAt": "2027-01-31T23:59:59",
+  "offerId": 1,
+  "offerVersionNumber": 1
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/campaigns?page=0&amp;size=20&amp;status=ACTIVE</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/campaigns?page=0&amp;size=20&amp;status=ACTIVE">Copy URL</button></div><p class="description">List campaigns with optional filters and pagination. Filters include status, campaignName, startDateFrom and endDateUntil; pagination supports page, size and sort.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/campaigns/{campaignCode}</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/campaigns/{campaignCode}">Copy URL</button></div><p class="description">Get a campaign by its unique campaign code.</p></div>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method PUT">PUT</span><code>/api/v1/admin/campaigns/{campaignCode}</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/campaigns/{campaignCode}">Copy URL</button></div>
+            <p class="description">Update a DRAFT campaign. The version field is required for optimistic locking.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "version": 0,
+  "campaignName": "Updated Summer Sale 2027",
+  "promoCode": "SUMMER25",
+  "description": "Updated campaign details",
+  "startAt": "2027-01-05T00:00:00",
+  "endAt": "2027-02-05T23:59:59",
+  "offerId": 1,
+  "offerVersionNumber": 2
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/campaigns/{campaignCode}/activate</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/campaigns/{campaignCode}/activate">Copy URL</button></div><p class="description">Activate a DRAFT or INACTIVE campaign. No request body.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/campaigns/{campaignCode}/deactivate</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/campaigns/{campaignCode}/deactivate">Copy URL</button></div><p class="description">Deactivate an ACTIVE campaign. No request body.</p></div>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/campaigns/{campaignCode}/clone</code></div><button data-copy-url="http://localhost:8081/api/v1/admin/campaigns/{campaignCode}/clone">Copy URL</button></div>
+            <p class="description">Clone a campaign using new campaign and promo codes.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "campaignCode": "CMP-SUMMER-002",
+  "campaignName": "Summer Sale 2028",
+  "promoCode": "SUMMER28",
+  "description": "Next summer campaign",
+  "startAt": "2028-01-01T00:00:00",
+  "endAt": "2028-01-31T23:59:59"
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/campaigns/active?page=0&amp;size=20</code></div><button data-copy-url="http://localhost:8081/api/v1/campaigns/active?page=0&amp;size=20">Copy URL</button></div><p class="description">Customer-facing list of ACTIVE campaigns within their configured dates.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/campaigns/{campaignCode}</code></div><button data-copy-url="http://localhost:8081/api/v1/campaigns/{campaignCode}">Copy URL</button></div><p class="description">Get one publicly available campaign by campaign code.</p></div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/internal/promotions/{promoCode}</code></div><button data-copy-url="http://localhost:8081/api/v1/internal/promotions/{promoCode}">Copy URL</button></div><p class="description">Internal Catalog lookup used by Redemption Service through OpenFeign to validate a promo and read its campaign/offer snapshot.</p></div>
+    </div>
+
+    <h2>2. Promotion Redemption Service · port 8082</h2>
+    <div class="api-group">
+        <h3>Redemption policy APIs</h3>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/admin/campaigns/{campaignCode}/redemption-policy</code></div><button data-copy-url="http://localhost:8082/api/v1/admin/campaigns/{campaignCode}/redemption-policy">Copy URL</button></div>
+            <p class="description">Create redemption capacity limits for a campaign. Create the policy before customers redeem.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "maxRedemptions": 1000,
+  "maxPerCustomer": 2
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/admin/campaigns/{campaignCode}/redemption-policy</code></div><button data-copy-url="http://localhost:8082/api/v1/admin/campaigns/{campaignCode}/redemption-policy">Copy URL</button></div><p class="description">Read policy limits and current capacity counters.</p></div>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method PATCH">PATCH</span><code>/api/v1/admin/campaigns/{campaignCode}/redemption-policy</code></div><button data-copy-url="http://localhost:8082/api/v1/admin/campaigns/{campaignCode}/redemption-policy">Copy URL</button></div>
+            <p class="description">Update maximum total redemptions and per-customer limits.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "maxRedemptions": 2000,
+  "maxPerCustomer": 3
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method PATCH">PATCH</span><code>/api/v1/admin/campaigns/{campaignCode}/redemption-policy/status</code></div><button data-copy-url="http://localhost:8082/api/v1/admin/campaigns/{campaignCode}/redemption-policy/status">Copy URL</button></div>
+            <p class="description">Activate or deactivate the redemption policy.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "status": "INACTIVE"
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+    </div>
+
+    <div class="api-group">
+        <h3>Redemption lifecycle APIs</h3>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/redemptions/reservations</code></div><button data-copy-url="http://localhost:8082/api/v1/redemptions/reservations">Copy URL</button></div>
+            <p class="description">Reserve a promo during checkout. Redemption calls Catalog internally, calculates the discount, checks limits and stores the reservation.</p>
+            <div class="note"><strong>Required header:</strong> <code>Idempotency-Key: checkout-attempt-1001</code></div>
+            <details><summary>Request JSON</summary><pre>{
+  "customerId": "CUST-101",
+  "promoCode": "SUMMER20",
+  "cartReference": "CART-1001",
+  "cartAmount": 2000.00,
+  "currency": "INR"
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint"><div class="endpoint-top"><div><span class="method GET">GET</span><code>/api/v1/redemptions/reservations/{reservationCode}?customerId=CUST-101</code></div><button data-copy-url="http://localhost:8082/api/v1/redemptions/reservations/{reservationCode}?customerId=CUST-101">Copy URL</button></div><p class="description">Retrieve a reservation for the supplied customer ID.</p></div>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/internal/redemptions/{reservationCode}/confirm</code></div><button data-copy-url="http://localhost:8082/api/v1/internal/redemptions/{reservationCode}/confirm">Copy URL</button></div>
+            <p class="description">Internal Order Service callback after successful order/payment processing.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "orderReference": "ORD-10001"
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+        <div class="endpoint">
+            <div class="endpoint-top"><div><span class="method POST">POST</span><code>/api/v1/internal/redemptions/{reservationCode}/release</code></div><button data-copy-url="http://localhost:8082/api/v1/internal/redemptions/{reservationCode}/release">Copy URL</button></div>
+            <p class="description">Internal Order Service callback after payment failure or order cancellation.</p>
+            <details><summary>Request JSON</summary><pre>{
+  "reason": "ORDER_PAYMENT_FAILED"
+}</pre><button class="copy-json">Copy JSON</button></details>
+        </div>
+    </div>
+
+    <h2>Important notes</h2>
+    <div class="service">
+        <p><strong>Request order:</strong> Create and activate the Offer, create and activate the Campaign, create its Redemption Policy, then call the reservation endpoint.</p>
+        <p><strong>Idempotency:</strong> Every reservation request must include a unique <code>Idempotency-Key</code>. Repeating the same key and payload returns the original reservation.</p>
+        <p><strong>Internal endpoints:</strong> The Catalog promotion lookup and Redemption confirm/release endpoints are service-to-service or order callbacks. V1 authentication is deferred, so keep these endpoints on a trusted local/private network.</p>
+        <p><strong>Swagger:</strong> Use Swagger UI for interactive requests and the OpenAPI JSON links above for the raw API specification.</p>
+    </div>
+
+    <footer>FlashCampaign API Directory · Served by Promotion Catalog Service at <code>http://localhost:8081/</code></footer>
+</main>
+
+<script>
+    document.querySelectorAll("[data-copy-url]").forEach((button) => {
+        button.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.copyUrl.replaceAll("&amp;", "&"));
+                const oldText = button.textContent;
+                button.textContent = "Copied";
+                setTimeout(() => button.textContent = oldText, 1200);
+            } catch {
+                button.textContent = "Copy unavailable";
+            }
+        });
+    });
+
+    document.querySelectorAll(".copy-json").forEach((button) => {
+        button.addEventListener("click", async () => {
+            const payload = button.previousElementSibling.textContent;
+            try {
+                await navigator.clipboard.writeText(payload);
+                const oldText = button.textContent;
+                button.textContent = "Copied";
+                setTimeout(() => button.textContent = oldText, 1200);
+            } catch {
+                button.textContent = "Copy unavailable";
+            }
+        });
+    });
+</script>
+</body>
+</html>
