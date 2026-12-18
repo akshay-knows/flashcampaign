@@ -151,13 +151,15 @@ class RedemptionReservationTransactionServiceTest {
         request.setCustomerId("CUST-101");
         Redemption existing = Redemption.builder().customerId("CUST-101")
                 .requestHash("original-hash").reservationCode("RSV-ORIGINAL").build();
+        PromotionDetailsResponse promotion = new PromotionDetailsResponse();
+        promotion.setCampaignCode("CMP-1");
         when(redemptionRepository.findByCustomerIdAndIdempotencyKey("CUST-101", "idem-100"))
                 .thenReturn(Optional.of(existing));
 
         // ACT
         // ASSERT
         assertThrows(IdempotencyConflictException.class, () -> service.reserve(request, "idem-100",
-                "different-hash", new PromotionDetailsResponse(), BigDecimal.ONE));
+                "different-hash", promotion, BigDecimal.ONE));
         // VERIFY
         verifyNoInteractions(policyRepository, usageRepository, mapper);
         verify(redemptionRepository, never()).saveAndFlush(any());
