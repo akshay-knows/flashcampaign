@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "PUT",
-    "url": "{{catalogBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}",
+    "url": "{{apiGatewayBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}",
     "auth": "inherit",
     "headers": [
       {

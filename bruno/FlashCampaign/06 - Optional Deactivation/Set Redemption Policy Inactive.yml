@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "PATCH",
-    "url": "{{redemptionBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/redemption-policy/status",
+    "url": "{{apiGatewayBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/redemption-policy/status",
     "auth": "inherit",
     "headers": [
       {

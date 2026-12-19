@@ -1,9 +1,15 @@
 name: Local
 variables:
+  # All business API requests in this collection go through Spring Cloud Gateway.
+  - name: apiGatewayBaseUrl
+    value: http://localhost:8080
+
+  # Direct service URLs are retained for service-specific health, info, Swagger and OpenAPI checks only.
   - name: catalogBaseUrl
     value: http://localhost:8081
   - name: redemptionBaseUrl
     value: http://localhost:8082
+
   - name: offerCode
     value: BRUNO-SUMMER-OFFER-2027
   - name: offerName

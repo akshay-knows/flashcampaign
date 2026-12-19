@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "POST",
-    "url": "{{redemptionBaseUrl}}/api/v1/internal/redemptions/{{releaseReservationCode}}/release",
+    "url": "{{apiGatewayBaseUrl}}/api/v1/internal/redemptions/{{releaseReservationCode}}/release",
     "auth": "inherit",
     "headers": [
       {

@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "GET",
-    "url": "{{catalogBaseUrl}}/api/v1/admin/offers/code/{{offerCode}}",
+    "url": "{{apiGatewayBaseUrl}}/api/v1/admin/offers/code/{{offerCode}}",
     "auth": "inherit",
     "body": {
       "type": "none"

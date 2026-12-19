@@ -1,37 +1,52 @@
 # Promotion Redemption Service
 
-Standalone Spring Boot service for reserving, confirming, releasing and expiring promotional redemptions.
+Spring Boot service for reserving, confirming, releasing and expiring promotional redemptions.
 
 ## Technology
 - Java 17 / Spring Boot 3.5.5
 - Spring Web / Spring Data JPA / Hibernate / MySQL
 - Flyway database migrations
-- Spring Cloud OpenFeign for synchronous Promotion Catalog Service calls
+- Spring Cloud OpenFeign, Eureka Discovery Client and Spring Cloud LoadBalancer
 - Bean Validation / Actuator / Springdoc OpenAPI
 - JUnit 5 / Mockito / H2 / Testcontainers / JaCoCo dependencies
 
 ## Service boundaries
 Promotion Catalog Service owns offers, immutable offer versions and campaigns. Promotion Redemption Service owns redemption policies, per-customer usage counters, reservations and redemption lifecycle records. The services use separate MySQL databases; no cross-service foreign keys are created.
 
-Order Management and Payment are external systems. During V1, Postman simulates their callbacks by calling the internal confirm and release endpoints. Inventory reservation remains the responsibility of the external order/inventory system.
+Redemption calls Catalog through OpenFeign using the Eureka service ID `promotion-catalog-service`. It does not use a fixed Catalog host URL; Eureka provides registered instances and Spring Cloud LoadBalancer selects an instance.
+
+Order Management and Payment are external systems. During V1, Bruno simulates their callbacks by calling the internal confirm and release endpoints through the API Gateway. Inventory reservation remains the responsibility of the external order/inventory system.
 
 ## V1 security boundary
-Custom authentication, JWT validation and OAuth2 are intentionally deferred to FlashCampaign V2. V1 accepts customerId in the reservation request for local development. Internal confirmation/release endpoints must be reachable only on a private network and must not be exposed publicly. Do not treat the V1 setup as production-secure until V2 security is implemented.
+Custom authentication, JWT validation and OAuth2 are intentionally deferred to FlashCampaign V2. V1 accepts customerId in the reservation request for local development. Internal confirmation/release endpoints must remain on a trusted private network and must not be exposed publicly. Do not treat the V1 setup as production-secure until V2 security is implemented.
+
+The Codecentric Admin Server UI has a local-only login. The local default is username `admin` and password `flashcampaign-local-admin`; override it with `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Do not use the local default outside development.
+
+## Local infrastructure
+| Component | Port | Purpose |
+|---|---:|---|
+| Discovery Server (Eureka) | 8761 | Registry |
+| API Gateway | 8080 | Single entry point for business APIs |
+| Promotion Catalog Service | 8081 | Catalog API and `catalog_db` |
+| Promotion Redemption Service | 8082 | Redemption API and `redemption_db` |
+| Codecentric Admin Server | 8085 | Actuator monitoring dashboard |
+
+Run Discovery Server first. Then start Catalog and Redemption so they register with Eureka, followed by API Gateway and Admin Server.
+
+Bruno business API requests use `http://localhost:8080`. Direct service ports 8081 and 8082 are retained for service-specific health, info, Swagger UI and OpenAPI checks.
 
 ## Local configuration
-- Promotion Catalog Service: port 8081 / database `catalog_db`
-- Promotion Redemption Service: port 8082 / database `redemption_db`
-- Flyway migration location: `classpath:db/migration`
-
-Activate the local profile explicitly:
+Activate the local profile and supply the local database password:
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE="local"
 $env:DB_PASSWORD="your-local-mysql-password"
-$env:CATALOG_SERVICE_BASE_URL="http://localhost:8081"
+$env:EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE="http://localhost:8761/eureka/"
 ```
 
-For ECS, set `SPRING_PROFILES_ACTIVE=prod` and inject `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `CATALOG_SERVICE_BASE_URL` through task configuration / Secrets Manager.
+Redemption no longer needs `CATALOG_SERVICE_BASE_URL`; the Catalog client resolves through Eureka.
+
+For ECS, set `SPRING_PROFILES_ACTIVE=prod` and inject `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE` through task configuration / Secrets Manager. The Eureka URL must resolve to the deployed discovery service. Deployment networking and external access are covered separately.
 
 ## Policy APIs
 
@@ -110,6 +125,7 @@ Order-failure / cancellation callback body:
 - The redemption stores a snapshot of the exact offer version and discount terms returned by Catalog Service.
 
 ## Deferred work
-- Unit, repository, controller and integration tests: separate testing phase.
+- Additional edge-case and concurrency verification: separate testing phase.
 - Custom Authentication Service, JWT and OAuth2: FlashCampaign V2.
-- SQS event publisher and the Java AWS Lambda analytics processor: separate AWS phase after testing. The Lambda processor is not part of this service implementation.
+- Deployment and infrastructure networking: next delivery phase.
+- SQS event publisher and the Java AWS Lambda analytics processor: separate AWS phase after the service and deployment design are agreed. The Lambda processor is not part of this service implementation.

@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "POST",
-    "url": "{{catalogBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/clone",
+    "url": "{{apiGatewayBaseUrl}}/api/v1/admin/campaigns/{{campaignCode}}/clone",
     "auth": "inherit",
     "headers": [
       {

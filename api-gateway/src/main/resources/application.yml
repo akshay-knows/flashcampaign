@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: api-gateway
+  profiles:
+    active: local
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false
+          routes:
+            # This specific route must precede Catalog's broad /api/v1/** route.
+            # Both services expose /api/v1/admin/campaigns, but the redemption-policy
+            # sub-resource belongs to Promotion Redemption Service.
+            - id: redemption-policy
+              uri: lb://promotion-redemption-service
+              order: -10
+              predicates:
+                - Path=/api/v1/admin/campaigns/*/redemption-policy,/api/v1/admin/campaigns/*/redemption-policy/**
+            - id: redemption-api
+              uri: lb://promotion-redemption-service
+              order: -5
+              predicates:
+                - Path=/api/v1/redemptions/**,/api/v1/internal/redemptions/**
+            - id: catalog-api
+              uri: lb://promotion-catalog-service
+              order: 10
+              predicates:
+                - Path=/api/v1/**
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+    health-check-url-path: /actuator/health
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

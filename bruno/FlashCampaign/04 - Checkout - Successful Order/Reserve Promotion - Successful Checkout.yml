@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "POST",
-    "url": "{{redemptionBaseUrl}}/api/v1/redemptions/reservations",
+    "url": "{{apiGatewayBaseUrl}}/api/v1/redemptions/reservations",
     "auth": "inherit",
     "headers": [
       {

@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "POST",
-    "url": "{{catalogBaseUrl}}/api/v1/admin/offers/{{offerId}}/versions",
+    "url": "{{apiGatewayBaseUrl}}/api/v1/admin/offers/{{offerId}}/versions",
     "auth": "inherit",
     "headers": [
       {

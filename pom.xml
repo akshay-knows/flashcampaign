@@ -22,6 +22,9 @@
     <description>Parent and aggregator POM for FlashCampaign services</description>
 
     <modules>
+        <module>discovery-server</module>
+        <module>admin-server</module>
+        <module>api-gateway</module>
         <module>promotion-catalog-service</module>
         <module>promotion-redemption-service</module>
     </modules>
@@ -29,11 +32,12 @@
     <properties>
         <java.version>17</java.version>
         <spring-cloud.version>2025.0.3</spring-cloud.version>
+        <spring-boot-admin.version>3.5.10</spring-boot-admin.version>
         <springdoc.version>2.10.1</springdoc.version>
         <jacoco.version>0.8.16</jacoco.version>
     </properties>
 
-    <!-- Centralize Spring Cloud dependency versions for OpenFeign and related libraries. -->
+    <!-- Centralize Spring Cloud dependency versions for Eureka, Gateway, Feign and LoadBalancer. -->
     <dependencyManagement>
         <dependencies>
             <dependency>

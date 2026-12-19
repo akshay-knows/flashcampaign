@@ -2,12 +2,13 @@ package com.flashcampaign.catalog;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @SpringBootApplication
-public class PromotionCatalogApplication  {
+@EnableDiscoveryClient
+public class PromotionCatalogApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(PromotionCatalogApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(PromotionCatalogApplication.class, args);
+    }
 }
