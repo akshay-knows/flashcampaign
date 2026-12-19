@@ -3,19 +3,10 @@ package com.flashcampaign.redemption.redemption.entity;
 import com.flashcampaign.redemption.common.entity.BaseEntity;
 import com.flashcampaign.redemption.redemption.enums.OfferType;
 import com.flashcampaign.redemption.redemption.enums.RedemptionStatus;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
-import jakarta.persistence.Version;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -75,6 +66,8 @@ public class Redemption extends BaseEntity {
             nullable = false,
             length = 64
     )
+    @JdbcTypeCode(SqlTypes.CHAR)
+
     private String requestHash;
     @Column(
             name = "customer_id",

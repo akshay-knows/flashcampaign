@@ -10,7 +10,9 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
 import java.util.List;
+
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -18,8 +20,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(PublicCampaignController.class)
 class PublicCampaignControllerTest {
 
-    @Autowired private MockMvc mvc;
-    @MockitoBean private CampaignService service;
+    @Autowired
+    private MockMvc mvc;
+    @MockitoBean
+    private CampaignService service;
 
     @Test
     void getActiveCampaignsReturnsPagedActiveCampaigns() throws Exception {

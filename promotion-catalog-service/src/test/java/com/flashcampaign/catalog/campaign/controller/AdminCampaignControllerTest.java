@@ -16,8 +16,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
 import java.time.LocalDateTime;
 import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -27,9 +29,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AdminCampaignController.class)
 class AdminCampaignControllerTest {
 
-    @Autowired private MockMvc mvc;
-    @Autowired private ObjectMapper objectMapper;
-    @MockitoBean private CampaignService service;
+    @Autowired
+    private MockMvc mvc;
+    @Autowired
+    private ObjectMapper objectMapper;
+    @MockitoBean
+    private CampaignService service;
 
     @Test
     void createCampaignReturns201AndMappedResponse() throws Exception {
@@ -43,21 +48,13 @@ class AdminCampaignControllerTest {
         request.setEndAt(LocalDateTime.parse("2027-01-31T23:59:59"));
         request.setOfferId(1L);
         request.setOfferVersionNumber(1L);
-        when(service.createCampaign(any(CreateCampaignRequest.class)))
-                .thenReturn(CampaignResponse.builder().id(101L).campaignCode("SUMMER27")
-                        .campaignName("Summer Sale").promoCode("SUMMER20")
-                        .status(CampaignStatus.DRAFT).build());
+        when(service.createCampaign(any(CreateCampaignRequest.class))).thenReturn(CampaignResponse.builder().id(101L).campaignCode("SUMMER27").campaignName("Summer Sale").promoCode("SUMMER20").status(CampaignStatus.DRAFT).build());
 
         // ACT
-        var result = mvc.perform(post("/api/v1/admin/campaigns")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)));
+        var result = mvc.perform(post("/api/v1/admin/campaigns").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)));
 
         // ASSERT
-        result.andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(101))
-                .andExpect(jsonPath("$.campaignCode").value("SUMMER27"))
-                .andExpect(jsonPath("$.status").value("DRAFT"));
+        result.andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(101)).andExpect(jsonPath("$.campaignCode").value("SUMMER27")).andExpect(jsonPath("$.status").value("DRAFT"));
         // VERIFY
         verify(service).createCampaign(any(CreateCampaignRequest.class));
     }
@@ -71,8 +68,7 @@ class AdminCampaignControllerTest {
                 """;
 
         // ACT
-        var result = mvc.perform(post("/api/v1/admin/campaigns")
-                .contentType(MediaType.APPLICATION_JSON).content(invalidJson));
+        var result = mvc.perform(post("/api/v1/admin/campaigns").contentType(MediaType.APPLICATION_JSON).content(invalidJson));
 
         // ASSERT
         result.andExpect(status().isBadRequest());
@@ -84,21 +80,14 @@ class AdminCampaignControllerTest {
     void getAllCampaignsReturnsPagedResultsAndForwardsFiltersAndPageable() throws Exception {
         // TEST TYPE: PRIMARY CONTROLLER TEST - filtered pagination endpoint
         // ARRANGE
-        CampaignResponse item = CampaignResponse.builder().id(1L)
-                .campaignCode("C1").status(CampaignStatus.DRAFT).build();
-        when(service.getAllCampaigns(any(CampaignFilterRequest.class), any()))
-                .thenReturn(new PageImpl<>(List.of(item), PageRequest.of(0, 20), 1));
+        CampaignResponse item = CampaignResponse.builder().id(1L).campaignCode("C1").status(CampaignStatus.DRAFT).build();
+        when(service.getAllCampaigns(any(CampaignFilterRequest.class), any())).thenReturn(new PageImpl<>(List.of(item), PageRequest.of(0, 20), 1));
 
         // ACT
-        var result = mvc.perform(get("/api/v1/admin/campaigns")
-                .param("page", "0").param("size", "20")
-                .param("status", "DRAFT").param("campaignName", "summer"));
+        var result = mvc.perform(get("/api/v1/admin/campaigns").param("page", "0").param("size", "20").param("status", "DRAFT").param("campaignName", "summer"));
 
         // ASSERT
-        result.andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].campaignCode").value("C1"))
-                .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.size").value(20));
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.content[0].campaignCode").value("C1")).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.size").value(20));
         // VERIFY
         verify(service).getAllCampaigns(any(CampaignFilterRequest.class), any());
     }
@@ -107,8 +96,7 @@ class AdminCampaignControllerTest {
     void getCampaignByCodeReturns200AndDelegatesCode() throws Exception {
         // TEST TYPE: PRIMARY CONTROLLER TEST - retrieve by business code
         // ARRANGE
-        when(service.getCampaignByCode("C1"))
-                .thenReturn(CampaignResponse.builder().campaignCode("C1").build());
+        when(service.getCampaignByCode("C1")).thenReturn(CampaignResponse.builder().campaignCode("C1").build());
 
         // ACT
         var result = mvc.perform(get("/api/v1/admin/campaigns/C1"));
@@ -131,19 +119,13 @@ class AdminCampaignControllerTest {
         request.setEndAt(LocalDateTime.parse("2027-01-31T23:59:59"));
         request.setOfferId(1L);
         request.setOfferVersionNumber(1L);
-        when(service.updateCampaign(eq("C1"), any(UpdateCampaignRequest.class)))
-                .thenReturn(CampaignResponse.builder().campaignCode("C1")
-                        .campaignName("Updated").build());
+        when(service.updateCampaign(eq("C1"), any(UpdateCampaignRequest.class))).thenReturn(CampaignResponse.builder().campaignCode("C1").campaignName("Updated").build());
 
         // ACT
-        var result = mvc.perform(put("/api/v1/admin/campaigns/C1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)));
+        var result = mvc.perform(put("/api/v1/admin/campaigns/C1").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)));
 
         // ASSERT
-        result.andExpect(status().isOk())
-                .andExpect(jsonPath("$.campaignCode").value("C1"))
-                .andExpect(jsonPath("$.campaignName").value("Updated"));
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.campaignCode").value("C1")).andExpect(jsonPath("$.campaignName").value("Updated"));
         // VERIFY
         verify(service).updateCampaign(eq("C1"), any(UpdateCampaignRequest.class));
     }
@@ -159,8 +141,7 @@ class AdminCampaignControllerTest {
                 """;
 
         // ACT
-        var result = mvc.perform(put("/api/v1/admin/campaigns/C1")
-                .contentType(MediaType.APPLICATION_JSON).content(invalidJson));
+        var result = mvc.perform(put("/api/v1/admin/campaigns/C1").contentType(MediaType.APPLICATION_JSON).content(invalidJson));
 
         // ASSERT
         result.andExpect(status().isBadRequest());
@@ -172,9 +153,7 @@ class AdminCampaignControllerTest {
     void activateCampaignReturns200AndActiveStatus() throws Exception {
         // TEST TYPE: PRIMARY CONTROLLER TEST - activation endpoint
         // ARRANGE
-        when(service.activateCampaign("C1"))
-                .thenReturn(CampaignResponse.builder().campaignCode("C1")
-                        .status(CampaignStatus.ACTIVE).build());
+        when(service.activateCampaign("C1")).thenReturn(CampaignResponse.builder().campaignCode("C1").status(CampaignStatus.ACTIVE).build());
 
         // ACT
         var result = mvc.perform(post("/api/v1/admin/campaigns/C1/activate"));
@@ -189,9 +168,7 @@ class AdminCampaignControllerTest {
     void deactivateCampaignReturns200AndInactiveStatus() throws Exception {
         // TEST TYPE: PRIMARY CONTROLLER TEST - deactivation endpoint
         // ARRANGE
-        when(service.deactivateCampaign("C1"))
-                .thenReturn(CampaignResponse.builder().campaignCode("C1")
-                        .status(CampaignStatus.INACTIVE).build());
+        when(service.deactivateCampaign("C1")).thenReturn(CampaignResponse.builder().campaignCode("C1").status(CampaignStatus.INACTIVE).build());
 
         // ACT
         var result = mvc.perform(post("/api/v1/admin/campaigns/C1/deactivate"));
@@ -212,18 +189,13 @@ class AdminCampaignControllerTest {
         request.setPromoCode("CLONE20");
         request.setStartAt(LocalDateTime.parse("2028-01-01T00:00:00"));
         request.setEndAt(LocalDateTime.parse("2028-01-31T23:59:59"));
-        when(service.cloneCampaign(eq("C1"), any(CloneCampaignRequest.class)))
-                .thenReturn(CampaignResponse.builder().id(2L).campaignCode("C2").build());
+        when(service.cloneCampaign(eq("C1"), any(CloneCampaignRequest.class))).thenReturn(CampaignResponse.builder().id(2L).campaignCode("C2").build());
 
         // ACT
-        var result = mvc.perform(post("/api/v1/admin/campaigns/C1/clone")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)));
+        var result = mvc.perform(post("/api/v1/admin/campaigns/C1/clone").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(request)));
 
         // ASSERT
-        result.andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(2))
-                .andExpect(jsonPath("$.campaignCode").value("C2"));
+        result.andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(2)).andExpect(jsonPath("$.campaignCode").value("C2"));
         // VERIFY
         verify(service).cloneCampaign(eq("C1"), any(CloneCampaignRequest.class));
     }
@@ -237,8 +209,7 @@ class AdminCampaignControllerTest {
                 """;
 
         // ACT
-        var result = mvc.perform(post("/api/v1/admin/campaigns/C1/clone")
-                .contentType(MediaType.APPLICATION_JSON).content(invalidJson));
+        var result = mvc.perform(post("/api/v1/admin/campaigns/C1/clone").contentType(MediaType.APPLICATION_JSON).content(invalidJson));
 
         // ASSERT
         result.andExpect(status().isBadRequest());

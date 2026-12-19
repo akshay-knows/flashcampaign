@@ -1,125 +1,62 @@
-{
-  "name": "Local",
-  "variables": [
-    {
-      "name": "catalogBaseUrl",
-      "value": "http://localhost:8081"
-    },
-    {
-      "name": "redemptionBaseUrl",
-      "value": "http://localhost:8082"
-    },
-    {
-      "name": "offerCode",
-      "value": "BRUNO-SUMMER-OFFER-2027"
-    },
-    {
-      "name": "offerName",
-      "value": "Bruno Summer Sale Offer"
-    },
-    {
-      "name": "offerId",
-      "value": ""
-    },
-    {
-      "name": "offerVersionNumber",
-      "value": "1"
-    },
-    {
-      "name": "newOfferVersionNumber",
-      "value": "2"
-    },
-    {
-      "name": "campaignId",
-      "value": ""
-    },
-    {
-      "name": "campaignCode",
-      "value": "CMP-BRUNO-SUMMER-001"
-    },
-    {
-      "name": "campaignName",
-      "value": "Bruno Summer Campaign"
-    },
-    {
-      "name": "promoCode",
-      "value": "BRUNO20"
-    },
-    {
-      "name": "campaignVersion",
-      "value": "0"
-    },
-    {
-      "name": "campaignStartAt",
-      "value": "2026-12-01T00:00:00"
-    },
-    {
-      "name": "campaignEndAt",
-      "value": "2027-12-31T23:59:59"
-    },
-    {
-      "name": "cloneCampaignCode",
-      "value": "CMP-BRUNO-SUMMER-CLONE"
-    },
-    {
-      "name": "cloneCampaignName",
-      "value": "Bruno Summer Campaign Clone"
-    },
-    {
-      "name": "clonePromoCode",
-      "value": "BRUNO20-CLONE"
-    },
-    {
-      "name": "cloneStartAt",
-      "value": "2027-01-01T00:00:00"
-    },
-    {
-      "name": "cloneEndAt",
-      "value": "2027-12-31T23:59:59"
-    },
-    {
-      "name": "customerId",
-      "value": "CUST-BRUNO-101"
-    },
-    {
-      "name": "successfulCartReference",
-      "value": "CART-BRUNO-SUCCESS-001"
-    },
-    {
-      "name": "failedCartReference",
-      "value": "CART-BRUNO-FAILED-001"
-    },
-    {
-      "name": "cartAmount",
-      "value": "2500.00"
-    },
-    {
-      "name": "currency",
-      "value": "INR"
-    },
-    {
-      "name": "successIdempotencyKey",
-      "value": "BRUNO-SUCCESS-CHECKOUT-001"
-    },
-    {
-      "name": "failedIdempotencyKey",
-      "value": "BRUNO-FAILED-CHECKOUT-001"
-    },
-    {
-      "name": "successReservationCode",
-      "value": ""
-    },
-    {
-      "name": "releaseReservationCode",
-      "value": ""
-    },
-    {
-      "name": "lastReservationStatus",
-      "value": ""
-    },
-    {
-      "name": "successfulOrderReference",
-      "value": "ORD-BRUNO-SUCCESS-001"
-    }
-  ]
-}
+name: Local
+variables:
+  - name: catalogBaseUrl
+    value: http://localhost:8081
+  - name: redemptionBaseUrl
+    value: http://localhost:8082
+  - name: offerCode
+    value: BRUNO-SUMMER-OFFER-2027
+  - name: offerName
+    value: Bruno Summer Sale Offer
+  - name: offerId
+    value: "8"
+  - name: offerVersionNumber
+    value: "1"
+  - name: newOfferVersionNumber
+    value: "2"
+  - name: campaignId
+    value: "16"
+  - name: campaignCode
+    value: CMP-BRUNO-SUMMER-001
+  - name: campaignName
+    value: Bruno Summer Campaign
+  - name: promoCode
+    value: BRUNO20
+  - name: campaignVersion
+    value: "0"
+  - name: campaignStartAt
+    value: 2026-12-01T00:00:00
+  - name: campaignEndAt
+    value: 2027-12-31T23:59:59
+  - name: cloneCampaignCode
+    value: CMP-BRUNO-SUMMER-CLONE
+  - name: cloneCampaignName
+    value: Bruno Summer Campaign Clone
+  - name: clonePromoCode
+    value: BRUNO20-CLONE
+  - name: cloneStartAt
+    value: 2027-01-01T00:00:00
+  - name: cloneEndAt
+    value: 2027-12-31T23:59:59
+  - name: customerId
+    value: CUST-BRUNO-EXPIRY-001
+  - name: successfulCartReference
+    value: CART-BRUNO-LIMIT-003
+  - name: failedCartReference
+    value: CART-BRUNO-EXPIRY-001
+  - name: cartAmount
+    value: "2500.00"
+  - name: currency
+    value: INR
+  - name: successIdempotencyKey
+    value: BRUNO-LIMIT-CHECKOUT-003
+  - name: failedIdempotencyKey
+    value: BRUNO-EXPIRY-CHECKOUT-001
+  - name: successReservationCode
+    value: RSV-E4512606FCA847C1B5A3A5E8
+  - name: releaseReservationCode
+    value: RSV-D5ABA0E8A3DD46FD99172E5A
+  - name: lastReservationStatus
+    value: RESERVED
+  - name: successfulOrderReference
+    value: ORD-BRUNO-SUCCESS-001
