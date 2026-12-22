@@ -16,7 +16,8 @@ CREATE TABLE redemption_analytics_outbox (
 
     attempt_count INT NOT NULL DEFAULT 0,
 
-    next_attempt_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    next_attempt_at DATETIME(6) NOT NULL
+        DEFAULT CURRENT_TIMESTAMP(6),
 
     locked_until DATETIME(6),
 
@@ -28,15 +29,26 @@ CREATE TABLE redemption_analytics_outbox (
 
     updated_at DATETIME(6) NOT NULL,
 
-    CONSTRAINT pk_redemption_analytics_outbox PRIMARY KEY (id),
+    CONSTRAINT pk_redemption_analytics_outbox
+        PRIMARY KEY (id),
 
-    CONSTRAINT uk_analytics_outbox_event_id UNIQUE (event_id),
+    CONSTRAINT uk_analytics_outbox_event_id
+        UNIQUE (event_id),
 
     CONSTRAINT chk_analytics_outbox_status
-        CHECK (delivery_status IN ('PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED')),
+        CHECK (
+            delivery_status IN (
+                'PENDING',
+                'PROCESSING',
+                'PUBLISHED',
+                'FAILED'
+            )
+        ),
 
-    INDEX idx_analytics_outbox_pending (delivery_status, next_attempt_at, id),
+    INDEX idx_analytics_outbox_pending
+        (delivery_status, next_attempt_at, id),
 
-    INDEX idx_analytics_outbox_locked (delivery_status, locked_until)
+    INDEX idx_analytics_outbox_locked
+        (delivery_status, locked_until)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
