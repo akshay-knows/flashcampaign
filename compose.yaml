@@ -1,0 +1,177 @@
+name: flashcampaign
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: catalog_db
+      MYSQL_USER: flashcampaign
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    networks: [flashcampaign]
+
+  discovery-server:
+    image: flashcampaign-discovery:local
+    build: { context: ., dockerfile: discovery-server/Dockerfile }
+    restart: unless-stopped
+    ports: ["127.0.0.1:8761:8761"]
+    networks: [flashcampaign]
+
+  promotion-catalog-service:
+    image: flashcampaign-catalog:local
+    build: { context: ., dockerfile: promotion-catalog-service/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8081"
+      DB_URL: jdbc:mysql://mysql:3306/catalog_db?serverTimezone=UTC
+      DB_USERNAME: flashcampaign
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-server:8761/eureka/
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-1.0}
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      mysql: { condition: service_healthy }
+      discovery-server: { condition: service_started }
+    networks: [flashcampaign]
+
+  promotion-redemption-service:
+    image: flashcampaign-redemption:local
+    build: { context: ., dockerfile: promotion-redemption-service/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8082"
+      DB_URL: jdbc:mysql://mysql:3306/redemption_db?serverTimezone=UTC
+      DB_USERNAME: flashcampaign
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-server:8761/eureka/
+      CATALOG_SERVICE_BASE_URL: http://promotion-catalog-service:8081
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-1.0}
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      mysql: { condition: service_healthy }
+      discovery-server: { condition: service_started }
+    networks: [flashcampaign]
+
+  api-gateway:
+    image: flashcampaign-gateway:local
+    build: { context: ., dockerfile: api-gateway/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8080"
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-server:8761/eureka/
+      ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+      TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-1.0}
+    ports: ["${APP_BIND_ADDRESS:-127.0.0.1}:8080:8080"]
+    depends_on:
+      - discovery-server
+      - promotion-catalog-service
+      - promotion-redemption-service
+    networks: [flashcampaign]
+
+  admin-server:
+    image: flashcampaign-admin:local
+    build: { context: ., dockerfile: admin-server/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8085"
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-server:8761/eureka/
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    ports: ["127.0.0.1:8085:8085"]
+    depends_on:
+      - discovery-server
+    networks: [flashcampaign]
+
+  zipkin:
+    image: openzipkin/zipkin:3.6.1
+    restart: unless-stopped
+    ports: ["127.0.0.1:9411:9411"]
+    networks: [flashcampaign]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - discovery-server
+      - promotion-catalog-service
+      - promotion-redemption-service
+      - api-gateway
+      - admin-server
+    networks: [flashcampaign]
+
+  loki:
+    image: grafana/loki:3.7.4
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki-config.yml"]
+    ports: ["127.0.0.1:3100:3100"]
+    volumes:
+      - ./docker/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    networks: [flashcampaign]
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    ports: ["127.0.0.1:12345:12345"]
+    volumes:
+      - ./docker/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on: [loki]
+    networks: [flashcampaign]
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on: [prometheus, loki, zipkin]
+    networks: [flashcampaign]
+
+volumes:
+  mysql-data:
+  prometheus-data:
+  loki-data:
+  grafana-data:
+  alloy-data:
+
+networks:
+  flashcampaign:
+    driver: bridge

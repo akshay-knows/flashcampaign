@@ -1,0 +1,15 @@
+.git
+**/.git
+**/target/
+**/logs/
+.idea/
+**/.idea/
+.vscode/
+**/*.iml
+.DS_Store
+**/.DS_Store
+.env
+.env.*
+!.env.example
+bruno/
+.github/

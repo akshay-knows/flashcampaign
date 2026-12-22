@@ -1,68 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-
-    <modelVersion>4.0.0</modelVersion>
-
-    <!-- Shared Spring Boot parent for dependency and plugin version management. -->
-    <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.5</version>
-        <relativePath/>
-    </parent>
-
-    <groupId>com.flashcampaign</groupId>
-    <artifactId>flashcampaign-parent</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
-    <packaging>pom</packaging>
-
-    <name>FlashCampaign Parent</name>
-    <description>Parent and aggregator POM for FlashCampaign services</description>
-
-    <modules>
-        <module>promotion-catalog-service</module>
-        <module>promotion-redemption-service</module>
-    </modules>
-
-    <properties>
-        <java.version>17</java.version>
-        <spring-cloud.version>2025.0.3</spring-cloud.version>
-        <springdoc.version>2.10.1</springdoc.version>
-        <jacoco.version>0.8.16</jacoco.version>
-    </properties>
-
-    <!-- Centralize Spring Cloud dependency versions for OpenFeign and related libraries. -->
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-dependencies</artifactId>
-                <version>${spring-cloud.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
-    <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-compiler-plugin</artifactId>
-                    <configuration>
-                        <parameters>true</parameters>
-                    </configuration>
-                </plugin>
-                <plugin>
-                    <groupId>org.jacoco</groupId>
-                    <artifactId>jacoco-maven-plugin</artifactId>
-                    <version>${jacoco.version}</version>
-                </plugin>
-            </plugins>
-        </pluginManagement>
-    </build>
-
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.5</version><relativePath/>
+  </parent>
+  <groupId>com.flashcampaign</groupId><artifactId>flashcampaign-parent</artifactId><version>0.0.1-SNAPSHOT</version><packaging>pom</packaging>
+  <name>FlashCampaign Parent</name>
+  <description>Parent and aggregator POM for FlashCampaign services</description>
+  <modules>
+    <module>discovery-server</module><module>admin-server</module><module>api-gateway</module>
+    <module>promotion-catalog-service</module><module>promotion-redemption-service</module>
+  </modules>
+  <properties>
+    <java.version>17</java.version><spring-cloud.version>2025.0.3</spring-cloud.version>
+    <spring-boot-admin.version>3.5.11</spring-boot-admin.version>
+    <springdoc.version>2.10.1</springdoc.version><jacoco.version>0.8.16</jacoco.version>
+  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId><version>${spring-cloud.version}</version><type>pom</type><scope>import</scope></dependency>
+    </dependencies>
+  </dependencyManagement>
+  <build><pluginManagement><plugins>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><configuration><parameters>true</parameters></configuration></plugin>
+    <plugin><groupId>org.jacoco</groupId><artifactId>jacoco-maven-plugin</artifactId><version>${jacoco.version}</version></plugin>
+  </plugins></pluginManagement></build>
 </project>
