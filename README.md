@@ -397,3 +397,54 @@ This is an actively developed portfolio project. Issues, bug reports, implementa
   <strong>FlashCampaign</strong><br/>
   Built to explore practical backend engineering: domain boundaries, REST APIs, service discovery, reliable redemption workflows, testing, containers and observability.
 </p>
+
+
+## Campaign Performance Analytics (AWS extension)
+
+The analytics extension adds an asynchronous campaign performance pipeline without moving transactional records out of the existing Redemption MySQL database.
+
+### Event flow
+
+```text
+Redemption Service transaction
+  ├── Update redemption state in MySQL
+  └── Insert versioned event into redemption_analytics_outbox
+             |
+             v
+Scheduled outbox relay → Amazon SQS → Java 17 Lambda
+                                      |
+                                      v
+                         S3 event objects (UTC date partition)
+                                      |
+                                      v
+                              Athena SQL reports
+                              /              \
+                 EventBridge schedule     API Gateway
+                         |                    |
+                    Report Lambda        API Lambda
+                         |                    |
+                       SNS email          JSON response
+```
+
+The `campaign-analytics-contract` module contains the shared event schema. The Redemption Service writes RESERVED, CONFIRMED, RELEASED and EXPIRED events in the same MySQL transaction as their corresponding state transition. A scheduled relay publishes committed outbox rows to SQS with leases and exponential retry. Delivery is treated as at-least-once; the S3 writer uses eventId as a deterministic object key.
+
+The `campaign-analytics-lambda` module builds one shaded JAR containing three handlers:
+
+| Handler | Trigger | Responsibility |
+|---|---|---|
+| `RedemptionEventS3Handler` | SQS | Writes event JSON to S3 and returns partial batch failures |
+| `DailyCampaignReportHandler` | EventBridge Scheduler | Runs Athena SQL for the previous UTC day and publishes a plain-text SNS email |
+| `CampaignAnalyticsApiHandler` | API Gateway REST API | Returns campaign summary or daily breakdown JSON |
+
+Athena DDL and a sample report query are under `aws/analytics/athena/`. Manual resource creation, IAM templates, environment variables and smoke-test steps are in [aws/analytics/CONSOLE_SETUP.md](aws/analytics/CONSOLE_SETUP.md).
+
+### Build and test
+
+```powershell
+mvn -pl promotion-redemption-service -am clean test
+mvn -pl campaign-analytics-lambda -am clean package
+```
+
+The SQS publisher is disabled by default for local development. Enable it only after a queue URL and an AWS IAM task role with `sqs:SendMessage` permission have been configured.
+
+**Deployment status:** source code, SQL, IAM templates and Console instructions are included in this branch. AWS resources have not yet been created or deployed. One-object-per-event S3 writes are appropriate for a portfolio-scale workload; compaction or Firehose can be considered if throughput grows.

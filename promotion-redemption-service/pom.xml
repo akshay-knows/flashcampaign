@@ -4,6 +4,9 @@
   <parent><groupId>com.flashcampaign</groupId><artifactId>flashcampaign-parent</artifactId><version>0.0.1-SNAPSHOT</version><relativePath>../pom.xml</relativePath></parent>
   <artifactId>promotion-redemption-service</artifactId><name>promotion-redemption-service</name><description>Promotion Redemption Service for FlashCampaign</description>
   <dependencies>
+    <dependency><groupId>com.flashcampaign</groupId><artifactId>campaign-analytics-contract</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>software.amazon.awssdk</groupId><artifactId>sqs</artifactId></dependency>
+    <dependency><groupId>software.amazon.awssdk</groupId><artifactId>url-connection-client</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
     <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-openfeign</artifactId></dependency>
     <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-netflix-eureka-client</artifactId></dependency>

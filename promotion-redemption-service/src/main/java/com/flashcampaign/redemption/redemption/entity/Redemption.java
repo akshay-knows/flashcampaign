@@ -81,6 +81,13 @@ public class Redemption extends BaseEntity {
             length = 50
     )
     private String campaignCode;
+
+    @Column(name = "campaign_id")
+    private Long campaignId;
+
+    @Column(name = "campaign_name", length = 150)
+    private String campaignName;
+
     @Column(
             name = "promo_code",
             nullable = false,
