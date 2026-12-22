@@ -20,7 +20,7 @@
     <java.version>17</java.version><spring-cloud.version>2025.0.3</spring-cloud.version>
     <spring-boot-admin.version>3.5.11</spring-boot-admin.version>
     <springdoc.version>2.10.1</springdoc.version><jacoco.version>0.8.16</jacoco.version>
-    <aws.sdk.version>2.59.7</aws.sdk.version>
+    <aws.sdk.version>2.61.4</aws.sdk.version>
   </properties>
   <dependencyManagement>
     <dependencies>

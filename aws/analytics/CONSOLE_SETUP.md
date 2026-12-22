@@ -68,7 +68,7 @@ From the repository root:
 mvn -pl campaign-analytics-lambda -am clean package
 ```
 
-Upload `campaign-analytics-lambda/target/campaign-analytics-lambda.jar` to each Lambda function. It contains all three handlers. Choose runtime **Java 17**.
+Upload `campaign-analytics-lambda/target/campaign-analytics-lambda.jar` to each Lambda function. It contains all three handlers. Choose runtime **Java 17 on Amazon Linux 2023** (runtime identifier `java17.al2023`).
 
 ### Function A — SQS event to S3
 
