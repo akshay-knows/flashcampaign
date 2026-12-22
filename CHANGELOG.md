@@ -7,6 +7,7 @@ This project is under active development. Entries describe functionality and rep
 ## [Unreleased] — 2026-12-22
 
 ### Added
+- Simple commit message guidelines in `COMMIT_GUIDELINES.md`, linked from the root README.
 - Campaign and offer management in the Promotion Catalog Service.
 - Promotion Redemption Service with redemption-policy configuration and the quote/reserve/confirm/release lifecycle.
 - Reservation expiry processing, idempotency handling, campaign/customer usage controls and redemption counters.

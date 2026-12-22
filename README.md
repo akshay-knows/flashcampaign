@@ -381,6 +381,8 @@ A single EC2 host can run this Compose setup when Docker Engine and Compose v2 a
 
 ## Project documentation
 
+- [Commit message guidelines](COMMIT_GUIDELINES.md) — simple commit types, examples and commands.
+
 - [Changelog](CHANGELOG.md) — notable project changes by date.
 - [Bruno collection guide](bruno/FlashCampaign/README.md) — API request collection and environment usage.
 - [Repository](https://github.com/akshay-knows/flashcampaign) — source code and ongoing project work.
