@@ -51,7 +51,7 @@ public class CampaignAnalyticsSqlBuilder {
                     END) AS net_discount_amount
                 FROM %s
                 WHERE event_date BETWEEN '%s' AND '%s'%s
-                GROUP BY %s campaign_id, campaign_code, campaign_name, currency
+                GROUP BY %scampaign_id, campaign_code, campaign_name, currency
                 ORDER BY net_discount_amount DESC
                 """.formatted(
                 dateColumn,
