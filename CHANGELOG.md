@@ -7,6 +7,8 @@ This project is under active development. Entries describe functionality and rep
 ## [Unreleased] — 2026-12-22
 
 ### Added
+- Angular 22 + TypeScript administration UI in `frontend/`, with Bootstrap 5.3.9, standalone page components, typed API services, request logging, and an Nginx container.
+- Optional Docker Compose `frontend` profile that serves the UI on loopback and proxies API calls to the existing API Gateway without changing the Spring Boot modules.
 - Shared versioned campaign analytics event contract and a Java 17 Lambda module with SQS-to-S3, Athena API and scheduled SNS report handlers.
 - Transactional analytics outbox in the Redemption Service, including claim leases, retry/backoff state and optional SQS publishing (disabled by default locally).
 - Campaign ID/name snapshots on redemption records and Catalog-to-Redemption internal response enrichment.
@@ -33,6 +35,7 @@ This project is under active development. Entries describe functionality and rep
 - The root README documents the business purpose, service boundaries, architecture, local Compose environment, observability and deployment direction.
 
 ### Validation status
+- The frontend source and Docker configuration have been committed for review; Angular production build, container build and browser/API integration checks remain pending on a Docker/Node host.
 - Analytics source code, tests, SQL and IAM templates have been added; local Maven test/package execution and AWS deployment still need developer verification.
 - AWS analytics resources have not been created or deployed; no runtime event processing or email delivery is claimed.
 - Bruno end-to-end scenarios for successful checkout, failed checkout/release, idempotency conflicts, redemption limits and reservation expiry were exercised during application development.

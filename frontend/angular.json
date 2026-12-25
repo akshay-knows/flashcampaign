@@ -1,0 +1,17 @@
+{
+  "$schema":"./node_modules/@angular/cli/lib/config/schema.json","version":1,"newProjectRoot":"projects",
+  "projects":{"flashcampaign-web":{"projectType":"application","root":"","sourceRoot":"src","prefix":"fc","architect":{
+    "build":{"builder":"@angular/build:application","options":{
+      "outputPath":"dist/flashcampaign-web","index":"src/index.html","browser":"src/main.ts","polyfills":["zone.js"],"tsConfig":"tsconfig.app.json","assets":[],
+      "styles":["node_modules/bootstrap/dist/css/bootstrap.min.css","node_modules/bootstrap-icons/font/bootstrap-icons.css","src/styles.css"]
+    },"configurations":{
+      "production":{"optimization":true,"outputHashing":"all","sourceMap":false,
+        "fileReplacements":[{"replace":"src/environments/environment.ts","with":"src/environments/environment.production.ts"}],
+        "budgets":[{"type":"initial","maximumWarning":"1.2mb","maximumError":"2mb"},{"type":"anyComponentStyle","maximumWarning":"12kb","maximumError":"20kb"}]},
+      "development":{"optimization":false,"extractLicenses":false,"sourceMap":true}
+    },"defaultConfiguration":"production"},
+    "serve":{"builder":"@angular/build:dev-server","options":{"proxyConfig":"proxy.conf.json"},
+      "configurations":{"production":{"buildTarget":"flashcampaign-web:build:production"},"development":{"buildTarget":"flashcampaign-web:build:development"}},
+      "defaultConfiguration":"development"}
+  }}}
+}

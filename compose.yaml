@@ -85,6 +85,18 @@ services:
       - promotion-redemption-service
     networks: [flashcampaign]
 
+  frontend:
+    image: flashcampaign-frontend:local
+    build: { context: ./frontend, dockerfile: Dockerfile }
+    restart: unless-stopped
+    profiles: ["frontend"]
+    environment:
+      API_GATEWAY_URL: http://api-gateway:8080
+      NGINX_ENVSUBST_FILTER: ^API_GATEWAY_URL$
+    ports: ["127.0.0.1:4200:8080"]
+    depends_on: [api-gateway]
+    networks: [flashcampaign]
+
   admin-server:
     image: flashcampaign-admin:local
     build: { context: ., dockerfile: admin-server/Dockerfile }

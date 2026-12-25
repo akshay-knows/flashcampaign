@@ -1,0 +1,27 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div><div class="section-eyebrow mb-2">OVERVIEW</div><h1 class="page-title mb-1">Good to see you</h1><p class="page-subtitle">A quick view of your promotion workspace.</p></div>
+  <a routerLink="/campaigns" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>New campaign</a>
+</div>
+<div *ngIf="error" class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>{{ error }}</div>
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Total campaigns</span><i class="bi bi-megaphone text-primary"></i></div><div class="metric-value mt-2">{{ loading ? '—' : campaignCount }}</div><div class="small text-muted mt-1">All campaign records</div></div></div></div>
+  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Active campaigns</span><i class="bi bi-lightning-charge text-success"></i></div><div class="metric-value mt-2">{{ loading ? '—' : activeCampaignCount }}</div><div class="small text-muted mt-1">Active items in the latest page</div></div></div></div>
+  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Offers</span><i class="bi bi-tags text-warning"></i></div><div class="metric-value mt-2">{{ loading ? '—' : offerCount }}</div><div class="small text-muted mt-1">Configured discount offers</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-lg-7"><div class="card h-100"><div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h6 fw-bold mb-1">Manage promotions</h2><p class="small text-muted mb-0">Use the existing backend APIs to manage the promotion lifecycle.</p></div><i class="bi bi-arrow-up-right text-muted"></i></div>
+    <div class="quick-link"><span class="quick-icon"><i class="bi bi-megaphone"></i></span><span class="flex-grow-1"><strong>Campaigns</strong><small>Create, search and activate campaigns</small></span><a routerLink="/campaigns">Open <i class="bi bi-arrow-right"></i></a></div>
+    <div class="quick-link"><span class="quick-icon"><i class="bi bi-tags"></i></span><span class="flex-grow-1"><strong>Offers</strong><small>Configure flat and percentage discounts</small></span><a routerLink="/offers">Open <i class="bi bi-arrow-right"></i></a></div>
+    <div class="quick-link"><span class="quick-icon"><i class="bi bi-shield-check"></i></span><span class="flex-grow-1"><strong>Redemption policies</strong><small>Set global and per-customer quotas</small></span><a routerLink="/policies">Open <i class="bi bi-arrow-right"></i></a></div>
+  </div></div></div>
+  <div class="col-12 col-lg-5"><div class="card h-100"><div class="card-body p-4">
+    <div class="section-eyebrow mb-2">PLATFORM NOTES</div><h2 class="h6 fw-bold">Designed around the existing services</h2>
+    <ul class="small text-muted ps-3 mb-0">
+      <li class="mb-2">Campaigns and offers are managed by Promotion Catalog Service.</li>
+      <li class="mb-2">Quotas and reservations are managed by Promotion Redemption Service.</li>
+      <li class="mb-2">The UI calls the API Gateway through a same-origin Nginx proxy.</li>
+      <li>Analytics remains IAM-protected and is not given browser-held AWS credentials.</li>
+    </ul>
+  </div></div></div>
+</div>

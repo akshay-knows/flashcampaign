@@ -1,0 +1,54 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div><div class="section-eyebrow mb-2">CATALOG</div><h1 class="page-title mb-1">Campaigns</h1><p class="page-subtitle">Create campaigns and control their lifecycle.</p></div>
+  <button class="btn btn-primary" (click)="showForm = !showForm"><i class="bi bi-plus-lg me-2"></i>{{ showForm ? 'Close form' : 'Create campaign' }}</button>
+</div>
+<div *ngIf="notice" class="alert alert-success alert-dismissible"><i class="bi bi-check-circle me-2"></i>{{ notice }}<button type="button" class="btn-close" (click)="notice = ''"></button></div>
+<div *ngIf="error" class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i>{{ error }}</div>
+
+<div *ngIf="showForm" class="card mb-4">
+  <div class="card-header bg-white py-3"><strong class="small">New campaign</strong></div>
+  <div class="card-body p-4">
+    <form [formGroup]="form" (ngSubmit)="createCampaign()">
+      <div class="row g-3">
+        <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Campaign code</label><input class="form-control" formControlName="campaignCode" placeholder="CMP-SUMMER-2027"></div>
+        <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Campaign name</label><input class="form-control" formControlName="campaignName" placeholder="Summer Sale"></div>
+        <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Promo code</label><input class="form-control" formControlName="promoCode" placeholder="SUMMER20"></div>
+        <div class="col-12"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" rows="2" formControlName="description"></textarea></div>
+        <div class="col-12 col-md-3"><label class="form-label small fw-semibold">Starts at</label><input type="datetime-local" class="form-control" formControlName="startAt"></div>
+        <div class="col-12 col-md-3"><label class="form-label small fw-semibold">Ends at</label><input type="datetime-local" class="form-control" formControlName="endAt"></div>
+        <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Offer ID</label><input type="number" min="1" class="form-control" formControlName="offerId"></div>
+        <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Offer version</label><input type="number" min="1" class="form-control" formControlName="offerVersionNumber"></div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="showForm = false">Cancel</button><button class="btn btn-primary" type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Create campaign' }}</button></div>
+    </form>
+    <p class="small text-muted mt-3 mb-0">The offer must already exist. Create it in Offers first, then enter its ID and version.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body border-bottom">
+    <div class="row g-2">
+      <div class="col-12 col-md-7"><input class="form-control" placeholder="Search by campaign name" [value]="searchText" (input)="searchText = $any($event.target).value" (keyup.enter)="loadCampaigns()"></div>
+      <div class="col-8 col-md-3"><select class="form-select" [value]="statusFilter" (change)="statusFilter = $any($event.target).value; loadCampaigns()"><option value="ALL">All statuses</option><option>DRAFT</option><option>ACTIVE</option><option>INACTIVE</option><option>EXPIRED</option></select></div>
+      <div class="col-4 col-md-2 d-grid"><button class="btn btn-outline-secondary" (click)="loadCampaigns()"><i class="bi bi-search me-1"></i>Search</button></div>
+    </div>
+  </div>
+  <div class="data-table-wrap">
+    <table class="table table-hover mb-0">
+      <thead class="table-light"><tr><th>Campaign</th><th>Promo code</th><th>Offer</th><th>Discount</th><th>Period</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let campaign of campaigns">
+          <td><strong>{{ campaign.campaignName }}</strong><div class="small text-muted">{{ campaign.campaignCode }}</div></td>
+          <td><span class="badge badge-soft">{{ campaign.promoCode }}</span></td>
+          <td>{{ campaign.offerName }}<div class="small text-muted">v{{ campaign.offerVersionNumber }}</div></td>
+          <td>{{ campaign.discountValue }} {{ campaign.offerType === 'PERCENTAGE' ? '%' : campaign.currency }}</td>
+          <td><span class="small">{{ campaign.startAt | date:'mediumDate' }}</span><div class="small text-muted">to {{ campaign.endAt | date:'mediumDate' }}</div></td>
+          <td><span class="badge" [ngClass]="{'text-bg-success': campaign.status === 'ACTIVE', 'text-bg-secondary': campaign.status === 'DRAFT', 'text-bg-warning': campaign.status === 'INACTIVE', 'text-bg-light': campaign.status === 'EXPIRED'}">{{ campaign.status }}</span></td>
+          <td class="text-end"><button *ngIf="campaign.status !== 'EXPIRED'" class="btn btn-sm btn-outline-secondary" (click)="toggleCampaign(campaign)">{{ campaign.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}</button></td>
+        </tr>
+        <tr *ngIf="!loading && campaigns.length === 0"><td colspan="7" class="empty-state">No campaigns found. Create a campaign or change the filters.</td></tr>
+        <tr *ngIf="loading"><td colspan="7" class="empty-state"><span class="spinner-border spinner-border-sm me-2"></span>Loading campaigns…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
