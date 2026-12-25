@@ -164,7 +164,7 @@ jobs:
       # AWS credentials are requested only for a push to main after the
       # ECR repositories and the OIDC publishing role have been configured.
       - name: Configure AWS credentials using GitHub OIDC
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_eks == true))
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ECR_PUBLISH_ROLE_ARN }}
@@ -184,7 +184,7 @@ jobs:
           echo "registry=${registry}" >> "${GITHUB_OUTPUT}"
 
       - name: Verify required ECR repositories exist
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_eks == true))
         shell: bash
         env:
           ECR_REGISTRY: ${{ steps.registry.outputs.registry }}
@@ -286,11 +286,11 @@ jobs:
           exit-code: "1"
 
       - name: Log in to Amazon ECR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_eks == true))
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Push scanned images to ECR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.ECR_PUSH_ENABLED == 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_eks == true))
         shell: bash
         env:
           ECR_REGISTRY: ${{ steps.registry.outputs.registry }}
@@ -311,10 +311,10 @@ jobs:
     name: Deploy to Amazon EKS
     needs: container-images
     if: >-
-      (github.event_name == 'push' &&
-       github.ref == 'refs/heads/main' &&
-       vars.EKS_DEPLOY_ENABLED == 'true') ||
-      (github.event_name == 'workflow_dispatch' && inputs.deploy_to_eks == true)
+      github.ref == 'refs/heads/main' &&
+      vars.ECR_PUSH_ENABLED == 'true' &&
+      ((github.event_name == 'push' && vars.EKS_DEPLOY_ENABLED == 'true') ||
+       (github.event_name == 'workflow_dispatch' && inputs.deploy_to_eks == true))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: staging
