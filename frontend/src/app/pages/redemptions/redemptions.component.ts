@@ -18,6 +18,8 @@ export class RedemptionsComponent {
   loading = false;
   error = '';
   notice = '';
+  private lastAttemptFingerprint = '';
+  private lastAttemptIdempotencyKey = '';
 
   reserveForm = this.fb.nonNullable.group({
     customerId: ['', [Validators.required, Validators.maxLength(100)]],
@@ -38,12 +40,20 @@ export class RedemptionsComponent {
     this.loading = true;
     this.error = '';
     this.notice = '';
-    const idempotencyKey = this.createIdempotencyKey();
-    this.api.reserve({ ...raw, cartAmount: Number(raw.cartAmount), currency: raw.currency.toUpperCase() }, idempotencyKey).subscribe({
+    const request = { ...raw, cartAmount: Number(raw.cartAmount), currency: raw.currency.toUpperCase() };
+    const fingerprint = JSON.stringify(request);
+    if (fingerprint !== this.lastAttemptFingerprint) {
+      this.lastAttemptFingerprint = fingerprint;
+      this.lastAttemptIdempotencyKey = this.createIdempotencyKey();
+    }
+    this.api.reserve(request, this.lastAttemptIdempotencyKey).subscribe({
       next: result => {
         this.reservation = result;
         this.lookupForm.setValue({ reservationCode: result.reservationCode, customerId: result.customerId });
         this.notice = 'Reservation created successfully.';
+        this.lastAttemptFingerprint = '';
+        this.lastAttemptIdempotencyKey = '';
+        this.reserveForm.reset({ customerId: '', promoCode: '', cartReference: '', cartAmount: 1000, currency: 'INR' });
         this.loading = false;
       },
       error: error => { this.error = this.errorMessage(error); this.loading = false; }
