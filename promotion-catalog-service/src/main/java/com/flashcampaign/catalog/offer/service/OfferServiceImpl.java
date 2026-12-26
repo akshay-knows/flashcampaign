@@ -8,6 +8,7 @@ import com.flashcampaign.catalog.offer.dto.response.OfferVersionResponse;
 import com.flashcampaign.catalog.offer.entity.Offer;
 import com.flashcampaign.catalog.offer.entity.OfferVersion;
 import com.flashcampaign.catalog.offer.enums.OfferStatus;
+import com.flashcampaign.catalog.offer.enums.OfferType;
 import com.flashcampaign.catalog.offer.mapper.OfferMapper;
 import com.flashcampaign.catalog.offer.repository.OfferRepository;
 import com.flashcampaign.catalog.offer.repository.OfferVersionRepository;
@@ -16,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -399,10 +401,18 @@ public class OfferServiceImpl implements OfferService {
         return mapper.mapToVersionResponse(savedVersion);
     }
 
+    /**
+     * Validates business rules shared by initial offers and later immutable versions.
+     * Bean Validation handles required fields; this method enforces the percentage ceiling.
+     */
     private void validateTerms(OfferTermsRequest request) {
-        if (request.getOfferType() == com.flashcampaign.catalog.offer.enums.OfferType.PERCENTAGE
+        if (request == null) {
+            throw new IllegalArgumentException("Offer terms are required.");
+        }
+
+        if (request.getOfferType() == OfferType.PERCENTAGE
                 && request.getDiscountValue() != null
-                && request.getDiscountValue().compareTo(java.math.BigDecimal.valueOf(100)) > 0) {
+                && request.getDiscountValue().compareTo(BigDecimal.valueOf(100)) > 0) {
             throw new IllegalArgumentException("Percentage discount cannot exceed 100.");
         }
     }

@@ -4,9 +4,9 @@
 </div>
 <div *ngIf="error" class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>{{ error }}</div>
 <div class="row g-3 mb-4">
-  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Total campaigns</span><i class="bi bi-megaphone text-primary"></i></div><div class="metric-value mt-2">{{ loading ? '—' : campaignCount }}</div><div class="small text-muted mt-1">All campaign records</div></div></div></div>
-  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Active campaigns</span><i class="bi bi-lightning-charge text-success"></i></div><div class="metric-value mt-2">{{ loading ? '—' : activeCampaignCount }}</div><div class="small text-muted mt-1">Active items in the latest page</div></div></div></div>
-  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Offers</span><i class="bi bi-tags text-warning"></i></div><div class="metric-value mt-2">{{ loading ? '—' : offerCount }}</div><div class="small text-muted mt-1">Configured discount offers</div></div></div></div>
+  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Total campaigns</span><i class="bi bi-megaphone text-primary"></i></div><div class="metric-value mt-2">{{ loading || error ? '—' : campaignCount }}</div><div class="small text-muted mt-1">All campaign records</div></div></div></div>
+  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Active campaigns</span><i class="bi bi-lightning-charge text-success"></i></div><div class="metric-value mt-2">{{ loading || error ? '—' : activeCampaignCount }}</div><div class="small text-muted mt-1">Campaigns currently active</div></div></div></div>
+  <div class="col-12 col-md-4"><div class="card h-100"><div class="card-body p-4"><div class="d-flex justify-content-between"><span class="metric-label">Offers</span><i class="bi bi-tags text-warning"></i></div><div class="metric-value mt-2">{{ loading || error ? '—' : offerCount }}</div><div class="small text-muted mt-1">Configured discount offers</div></div></div></div>
 </div>
 <div class="row g-3">
   <div class="col-12 col-lg-7"><div class="card h-100"><div class="card-body p-4">

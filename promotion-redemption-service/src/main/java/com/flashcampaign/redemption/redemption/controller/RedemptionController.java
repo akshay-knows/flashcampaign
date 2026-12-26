@@ -68,7 +68,10 @@ public class RedemptionController {
 
     /*
      * Internal Order Service callback.
-     * Keep this endpoint on a private network in V1; authentication is planned for V2.
+     *
+     * This mapping is intentionally not registered as a public API Gateway route.
+     * Keep the Redemption Service on a private service network and allow only trusted
+     * order-service callers until service-to-service authentication is implemented.
      */
     @PostMapping("/internal/redemptions/{reservationCode}/confirm")
     public ResponseEntity<RedemptionResponse> confirm(
@@ -81,6 +84,7 @@ public class RedemptionController {
 
     /*
      * Internal Order Service callback for payment failure or cancellation.
+     * This endpoint is private-network only and is intentionally not exposed by the API Gateway.
      */
     @PostMapping("/internal/redemptions/{reservationCode}/release")
     public ResponseEntity<RedemptionResponse> release(

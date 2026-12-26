@@ -55,6 +55,8 @@ export class OffersComponent implements OnInit {
       return;
     }
 
+    // Offer identity and description are immutable in the current API;
+    // editing an offer creates a new version containing discount terms only.
     const terms = this.toTerms(raw);
     this.saving = true;
     this.error = '';

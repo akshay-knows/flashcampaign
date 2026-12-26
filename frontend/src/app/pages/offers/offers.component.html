@@ -9,14 +9,14 @@
   <button type="button" class="btn-close" aria-label="Close" (click)="selectedVersion = null"></button>
 </div>
 <div *ngIf="showForm" class="card mb-4">
-  <div class="card-header bg-white py-3"><strong class="small">{{ editingOffer ? 'Edit offer terms' : 'New offer and initial version' }}</strong><span *ngIf="editingOffer" class="small text-muted ms-2">Saving creates a new immutable version.</span></div>
+  <div class="card-header bg-white py-3"><strong class="small">{{ editingOffer ? 'Edit offer terms' : 'New offer and initial version' }}</strong><span *ngIf="editingOffer" class="small text-muted ms-2">Saving creates a new immutable version. Offer identity and description remain unchanged.</span></div>
   <div class="card-body p-4">
     <form [formGroup]="form" (ngSubmit)="createOffer()">
       <div class="row g-3">
         <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer code</label><input class="form-control" formControlName="offerCode" placeholder="SUMMER-OFFER" [readonly]="!!editingOffer"></div>
         <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer name</label><input class="form-control" formControlName="offerName" placeholder="Summer discount" [readonly]="!!editingOffer"></div>
         <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer type</label><select class="form-select" formControlName="offerType"><option value="PERCENTAGE">Percentage</option><option value="FLAT">Flat amount</option></select></div>
-        <div class="col-12"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" rows="2" formControlName="description"></textarea></div>
+        <div class="col-12"><label class="form-label small fw-semibold">{{ editingOffer ? 'Description (read-only)' : 'Description' }}</label><textarea class="form-control" rows="2" formControlName="description" [readonly]="!!editingOffer"></textarea></div>
         <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Discount value</label><input type="number" min="0.01" step="0.01" class="form-control" formControlName="discountValue"></div>
         <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Currency</label><input class="form-control" maxlength="3" formControlName="currency"></div>
         <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Minimum cart</label><input type="number" min="0" step="0.01" class="form-control" formControlName="minimumCartValue"></div>

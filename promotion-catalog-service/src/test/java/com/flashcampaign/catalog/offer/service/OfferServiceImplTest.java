@@ -631,6 +631,27 @@ class OfferServiceImplTest {
     // -------------------------------------------------------------------------
 
     @Test
+    void createOfferVersion_rejectsPercentageAboveOneHundredBeforePersistence() {
+        // ARRANGE: A percentage greater than 100 is invalid for every offer version.
+        OfferTermsRequest request = new OfferTermsRequest();
+        request.setOfferType(OfferType.PERCENTAGE);
+        request.setDiscountValue(new BigDecimal("100.01"));
+        request.setCurrency("INR");
+        request.setMinimumCartValue(BigDecimal.ZERO);
+
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, request));
+
+        // ASSERT
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Percentage discount cannot exceed 100.");
+
+        // VERIFY: Reject invalid terms before reading or writing persistence state.
+        verifyNoInteractions(offerRepository, offerVersionRepository, mapper);
+    }
+
+    @Test
     void createOfferVersion_shouldCreateNextVersion_whenOfferAndLatestVersionExist() {
         // TEST TYPE: PRIMARY METHOD TEST (successful path)
         // ARRANGE

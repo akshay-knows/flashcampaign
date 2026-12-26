@@ -16,9 +16,10 @@
         <div class="col-12"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" rows="2" formControlName="description"></textarea></div>
         <div class="col-12 col-md-3"><label class="form-label small fw-semibold">Starts at</label><input type="datetime-local" class="form-control" formControlName="startAt"></div>
         <div class="col-12 col-md-3"><label class="form-label small fw-semibold">Ends at</label><input type="datetime-local" class="form-control" formControlName="endAt"></div>
-        <div class="col-12 col-md-6"><label class="form-label small fw-semibold">Offer</label><select class="form-select" formControlName="offerId" (change)="onOfferSelected()"><option [ngValue]="0" disabled>Select an offer</option><option *ngFor="let offer of offers" [ngValue]="offer.id">{{ offer.offerName }} ({{ offer.offerCode }}) · latest v{{ offer.latestVersionNumber }}</option></select></div>
-        <div class="col-12 col-md-6"><label class="form-label small fw-semibold">Offer version</label><input type="number" min="1" class="form-control" formControlName="offerVersionNumber"></div>
+        <div class="col-12 col-md-6"><label class="form-label small fw-semibold">Offer</label><select class="form-select" formControlName="offerId" (change)="onOfferSelected()" [disabled]="mode === 'clone'><option [ngValue]="0" disabled>Select an offer</option><option *ngFor="let offer of eligibleOffers" [ngValue]="offer.id">{{ offer.offerName }} ({{ offer.offerCode }}) · latest v{{ offer.latestVersionNumber }}</option></select></div>
+        <div class="col-12 col-md-6"><label class="form-label small fw-semibold">Offer version</label><input type="number" min="1" class="form-control" formControlName="offerVersionNumber" [disabled]="mode === 'clone'"></div>
       </div>
+      <p *ngIf="mode === 'clone'" class="form-text mt-3 mb-0">A cloned campaign retains the source campaign's offer and immutable offer version.</p>
       <div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="cancelForm()">Cancel</button><button class="btn btn-primary" type="submit" [disabled]="saving || loading">{{ saving ? 'Saving…' : mode === 'edit' ? 'Save changes' : mode === 'clone' ? 'Clone campaign' : 'Create campaign' }}</button></div>
     </form>
     <p class="small text-muted mt-3 mb-0">Choose an existing offer. Offer terms are stored as immutable versions.</p>

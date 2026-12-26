@@ -16,7 +16,7 @@ public class OfferVersionResponse {
     private Long id;
     private Long offerId;
     private String offerCode;
-    private Long versionNumber;;
+    private Long versionNumber;
 
     private OfferType offerType;
     private BigDecimal discountValue;

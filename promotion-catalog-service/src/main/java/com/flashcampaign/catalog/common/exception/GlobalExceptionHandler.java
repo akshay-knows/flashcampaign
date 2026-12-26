@@ -46,6 +46,19 @@ public class GlobalExceptionHandler {
         ));
     }
 
+    /**
+     * Business state conflicts (for example, an invalid campaign or offer
+     * lifecycle transition) are client conflicts, not unexpected server errors.
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> handleBusinessConflict(
+            IllegalStateException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "error", "Conflict",
+                "message", exception.getMessage()
+        ));
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleConflict(
             DataIntegrityViolationException exception) {

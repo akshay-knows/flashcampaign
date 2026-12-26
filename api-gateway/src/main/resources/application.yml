@@ -16,6 +16,8 @@ spring:
               order: -10
               predicates:
                 - Path=/api/v1/admin/campaigns/*/redemption-policy,/api/v1/admin/campaigns/*/redemption-policy/**
+            # Only customer reservation/read operations are exposed through the gateway.
+            # Internal order callbacks below /api/v1/internal/** intentionally have no redemption route.
             - id: redemption-api
               uri: lb://promotion-redemption-service
               order: -5

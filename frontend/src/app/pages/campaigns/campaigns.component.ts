@@ -37,6 +37,14 @@ export class CampaignsComponent implements OnInit {
     offerVersionNumber: [1, [Validators.required, Validators.min(1)]]
   });
 
+  /**
+   * Campaign creation and updates can only reference active offers.
+   * The API still validates the selected offer because status may change after loading.
+   */
+  get eligibleOffers(): Offer[] {
+    return this.offers.filter(offer => offer.status === 'ACTIVE');
+  }
+
   ngOnInit(): void {
     this.loadCampaigns();
     this.api.getOffers().subscribe({ next: offers => this.offers = offers, error: err => this.error = this.errorMessage(err) });
@@ -61,6 +69,8 @@ export class CampaignsComponent implements OnInit {
       ? this.api.updateCampaign(this.selectedCampaign.campaignCode, {
           version: this.selectedCampaign.version, campaignName: raw.campaignName.trim(), promoCode: raw.promoCode.trim(), description: raw.description.trim(), ...dates, offerId: Number(raw.offerId), offerVersionNumber: Number(raw.offerVersionNumber)
         } satisfies UpdateCampaignRequest)
+      // The clone endpoint retains the source campaign's exact immutable OfferVersion.
+      // The clone form therefore keeps offer selection disabled in this mode.
       : this.mode === 'clone' && this.selectedCampaign
         ? this.api.cloneCampaign(this.selectedCampaign.campaignCode, {
             campaignCode: raw.campaignCode.trim(), campaignName: raw.campaignName.trim(), promoCode: raw.promoCode.trim(), description: raw.description.trim(), ...dates

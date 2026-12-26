@@ -52,6 +52,7 @@ export class PoliciesComponent {
 
   savePolicy(): void {
     if (this.form.invalid || !this.campaignCode.trim()) { this.form.markAllAsTouched(); return; }
+    // Mirror the backend's cross-field rule before sending the policy mutation.
     const request = this.form.getRawValue();
     const isUpdate = this.policy !== null;
     this.saving = true;
