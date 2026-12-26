@@ -6,7 +6,13 @@ FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
 
 COPY pom.xml ./
+COPY campaign-analytics-contract/pom.xml campaign-analytics-contract/pom.xml
 COPY discovery-server/pom.xml discovery-server/pom.xml
+COPY admin-server/pom.xml admin-server/pom.xml
+COPY api-gateway/pom.xml api-gateway/pom.xml
+COPY promotion-catalog-service/pom.xml promotion-catalog-service/pom.xml
+COPY promotion-redemption-service/pom.xml promotion-redemption-service/pom.xml
+COPY campaign-analytics-lambda/pom.xml campaign-analytics-lambda/pom.xml
 COPY admin-server/pom.xml admin-server/pom.xml
 COPY api-gateway/pom.xml api-gateway/pom.xml
 COPY promotion-catalog-service/pom.xml promotion-catalog-service/pom.xml
@@ -14,6 +20,7 @@ COPY promotion-redemption-service/pom.xml promotion-redemption-service/pom.xml
 
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl promotion-redemption-service -am dependency:go-offline
 
+COPY campaign-analytics-contract/src campaign-analytics-contract/src
 COPY promotion-redemption-service/src promotion-redemption-service/src
 
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl promotion-redemption-service -am clean package -DskipTests
