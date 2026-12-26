@@ -20,7 +20,7 @@ export interface CreateCampaignRequest {
 }
 export interface Offer {
   id: number; offerCode: string; offerName: string; description?: string;
-  status: 'ACTIVE'|'INACTIVE'; latestVersionNumber: number; createdAt: string; updatedAt: string;
+  status: 'DRAFT'|'ACTIVE'|'INACTIVE'; latestVersionNumber: number; createdAt: string; updatedAt: string;
 }
 export interface OfferTerms {
   offerType: 'FLAT'|'PERCENTAGE'; discountValue: number; currency: string;

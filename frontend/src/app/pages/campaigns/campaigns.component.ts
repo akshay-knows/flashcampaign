@@ -119,6 +119,9 @@ export class CampaignsComponent implements OnInit {
   private toDateTimeInput(value: string): string { return value.slice(0, 16); }
 
   toggleCampaign(campaign: Campaign): void {
+    // Ignore repeated lifecycle clicks while another campaign mutation is in flight.
+    if (this.saving || this.loading) return;
+
     const action = campaign.status === 'ACTIVE'
       ? this.api.deactivateCampaign(campaign.campaignCode)
       : this.api.activateCampaign(campaign.campaignCode);
