@@ -279,7 +279,7 @@ The first startup builds the five application images and downloads the supportin
 | Loki | Log query API | [http://localhost:3100](http://localhost:3100) |
 | Grafana Alloy | Collector status and component graph | [http://localhost:12345/graph](http://localhost:12345/graph) |
 
-Grafana credentials are controlled by GRAFANA_ADMIN_USER and GRAFANA_ADMIN_PASSWORD in .env. Spring Boot Admin credentials are controlled by ADMIN_USERNAME and ADMIN_PASSWORD.
+Grafana credentials are controlled by GRAFANA_ADMIN_USER and GRAFANA_ADMIN_PASSWORD in .env. In the local Docker Compose profile, Spring Boot Admin is intentionally available without a login and is bound to 127.0.0.1:8085. Non-local deployments must explicitly activate the prod profile and provide ADMIN_PASSWORD through the deployment secret manager; authentication remains enabled there.
 
 > **First startup:** allow the databases and Spring Boot applications to complete initialization. Check docker compose ps and the service logs if a UI or API is not ready immediately.
 
