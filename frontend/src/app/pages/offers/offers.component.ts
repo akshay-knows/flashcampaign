@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CatalogApiService } from '../../core/services/catalog-api.service';
-import { Offer, CreateOfferRequest } from '../../core/models/api.models';
+import { Offer, OfferTerms, OfferVersion } from '../../core/models/api.models';
 
 @Component({
   selector: 'fc-offers',
@@ -20,6 +20,8 @@ export class OffersComponent implements OnInit {
   showForm = false;
   error = '';
   notice = '';
+  editingOffer: Offer | null = null;
+  selectedVersion: OfferVersion | null = null;
 
   form = this.fb.nonNullable.group({
     offerCode: ['', [Validators.required, Validators.maxLength(50)]],
@@ -46,24 +48,27 @@ export class OffersComponent implements OnInit {
   createOffer(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const raw = this.form.getRawValue();
-    const request: CreateOfferRequest = {
-      offerCode: raw.offerCode.trim(),
-      offerName: raw.offerName.trim(),
-      description: raw.description.trim(),
-      initialVersion: {
-        offerType: raw.offerType,
-        discountValue: Number(raw.discountValue),
-        currency: raw.currency.toUpperCase(),
-        minimumCartValue: Number(raw.minimumCartValue),
-        ...(raw.maximumDiscountAmount ? { maximumDiscountAmount: Number(raw.maximumDiscountAmount) } : {})
-      }
-    };
+    const terms = this.toTerms(raw);
     this.saving = true;
     this.error = '';
-    this.api.createOffer(request).subscribe({
-      next: () => {
-        this.notice = 'Offer created. The first immutable version is ready to associate with a campaign.';
+    const operation = this.editingOffer
+      ? this.api.createOfferVersion(this.editingOffer.id, terms)
+      : this.api.createOffer({ offerCode: raw.offerCode.trim(), offerName: raw.offerName.trim(), description: raw.description.trim(), initialVersion: terms });
+    operation.subscribe({
+      next: response => {
+        if ('versionNumber' in response) {
+          this.selectedVersion = response;
+          this.notice = `Offer updated as immutable version ${response.versionNumber}.`;
+        } else {
+          this.selectedVersion = null;
+          this.notice = `Offer ${response.offerCode} was saved with version ${response.latestVersionNumber}.`;
+          this.api.getOfferVersion(response.id, response.latestVersionNumber).subscribe({
+            next: version => this.selectedVersion = version,
+            error: err => this.error = this.errorMessage(err)
+          });
+        }
         this.showForm = false;
+        this.editingOffer = null;
         this.saving = false;
         this.loadOffers();
       },
@@ -71,10 +76,70 @@ export class OffersComponent implements OnInit {
     });
   }
 
+  editOffer(offer: Offer): void {
+    this.error = '';
+    this.notice = '';
+    this.loading = true;
+    this.api.getOfferVersion(offer.id, offer.latestVersionNumber).subscribe({
+      next: version => {
+        this.editingOffer = offer;
+        this.selectedVersion = version;
+        this.form.setValue({
+          offerCode: offer.offerCode,
+          offerName: offer.offerName,
+          description: offer.description ?? '',
+          offerType: version.offerType,
+          discountValue: version.discountValue,
+          currency: version.currency,
+          minimumCartValue: version.minimumCartValue,
+          maximumDiscountAmount: version.maximumDiscountAmount ?? 0
+        });
+        this.showForm = true;
+        this.loading = false;
+      },
+      error: err => { this.error = this.errorMessage(err); this.loading = false; }
+    });
+  }
+
+  viewOffer(offer: Offer): void {
+    this.error = '';
+    this.loading = true;
+    this.api.getOfferVersion(offer.id, offer.latestVersionNumber).subscribe({
+      next: version => { this.selectedVersion = version; this.loading = false; },
+      error: err => { this.error = this.errorMessage(err); this.loading = false; }
+    });
+  }
+
+  toggleOffer(offer: Offer): void {
+    const operation = offer.status === 'ACTIVE' ? this.api.deactivateOffer(offer.id) : this.api.activateOffer(offer.id);
+    this.saving = true;
+    this.error = '';
+    operation.subscribe({
+      next: saved => { this.notice = `Offer ${saved.offerCode} is ${saved.status.toLowerCase()}.`; this.saving = false; this.loadOffers(); },
+      error: err => { this.error = this.errorMessage(err); this.saving = false; }
+    });
+  }
+
+  cancelForm(): void {
+    this.showForm = false;
+    this.editingOffer = null;
+    this.form.reset({ offerCode: '', offerName: '', description: '', offerType: 'PERCENTAGE', discountValue: 10, currency: 'INR', minimumCartValue: 0, maximumDiscountAmount: 500 });
+  }
+
+  private toTerms(raw: { offerType: 'FLAT' | 'PERCENTAGE'; discountValue: number; currency: string; minimumCartValue: number; maximumDiscountAmount: number }): OfferTerms {
+    return {
+      offerType: raw.offerType,
+      discountValue: Number(raw.discountValue),
+      currency: raw.currency.trim().toUpperCase(),
+      minimumCartValue: Number(raw.minimumCartValue),
+      ...(Number(raw.maximumDiscountAmount) > 0 ? { maximumDiscountAmount: Number(raw.maximumDiscountAmount) } : {})
+    };
+  }
+
   private errorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       const body = error.error as { message?: string } | null;
-      return body?.message ?? `Request failed (HTTP ${error.status}). Check backend logs for details.`;
+      return body?.message ?? (typeof error.error === 'string' ? error.error : `Request failed (HTTP ${error.status}). Check backend logs for details.`);
     }
     return 'An unexpected error occurred.';
   }

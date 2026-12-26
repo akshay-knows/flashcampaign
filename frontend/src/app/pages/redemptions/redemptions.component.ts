@@ -18,6 +18,8 @@ export class RedemptionsComponent {
   loading = false;
   error = '';
   notice = '';
+  confirmForm = this.fb.nonNullable.group({ orderReference: ['', [Validators.required, Validators.maxLength(100)]] });
+  releaseForm = this.fb.nonNullable.group({ reason: ['', [Validators.required, Validators.maxLength(255)]] });
   private lastAttemptFingerprint = '';
   private lastAttemptIdempotencyKey = '';
 
@@ -44,7 +46,14 @@ export class RedemptionsComponent {
     const fingerprint = JSON.stringify(request);
     if (fingerprint !== this.lastAttemptFingerprint) {
       this.lastAttemptFingerprint = fingerprint;
-      this.lastAttemptIdempotencyKey = this.createIdempotencyKey();
+      try {
+        this.lastAttemptIdempotencyKey = this.createIdempotencyKey();
+      } catch (error) {
+        this.error = error instanceof Error ? error.message : 'Could not create a secure idempotency key.';
+        this.loading = false;
+        this.lastAttemptFingerprint = '';
+        return;
+      }
     }
     this.api.reserve(request, this.lastAttemptIdempotencyKey).subscribe({
       next: result => {
@@ -71,10 +80,38 @@ export class RedemptionsComponent {
     });
   }
 
+  confirm(): void {
+    if (!this.reservation || this.reservation.status !== 'RESERVED' || this.confirmForm.invalid || this.loading) {
+      this.confirmForm.markAllAsTouched();
+      return;
+    }
+    this.loading = true;
+    this.error = '';
+    this.api.confirm(this.reservation.reservationCode, this.confirmForm.controls.orderReference.value.trim()).subscribe({
+      next: result => { this.reservation = result; this.notice = 'Reservation confirmed.'; this.loading = false; },
+      error: error => { this.error = this.errorMessage(error); this.loading = false; }
+    });
+  }
+
+  release(): void {
+    if (!this.reservation || this.reservation.status !== 'RESERVED' || this.releaseForm.invalid || this.loading) {
+      this.releaseForm.markAllAsTouched();
+      return;
+    }
+    this.loading = true;
+    this.error = '';
+    this.api.release(this.reservation.reservationCode, this.releaseForm.controls.reason.value.trim()).subscribe({
+      next: result => { this.reservation = result; this.notice = 'Reservation released.'; this.loading = false; },
+      error: error => { this.error = this.errorMessage(error); this.loading = false; }
+    });
+  }
+
   private createIdempotencyKey(): string {
-    return typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `fc-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    if (typeof crypto === 'undefined') throw new Error('Secure browser randomness is required for an idempotency key.');
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return `fc-${Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')}`;
   }
 
   private errorMessage(error: unknown): string {

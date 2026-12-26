@@ -44,6 +44,24 @@ class OfferServiceImplTest {
     @InjectMocks
     private OfferServiceImpl offerService;
 
+    @Test
+    void createOffer_rejectsPercentageAboveOneHundredBeforePersistence() {
+        CreateOfferRequest request = new CreateOfferRequest();
+        request.setOfferCode("INVALID-PERCENT");
+        request.setOfferName("Invalid percentage");
+        OfferTermsRequest terms = new OfferTermsRequest();
+        terms.setOfferType(OfferType.PERCENTAGE);
+        terms.setDiscountValue(new BigDecimal("100.01"));
+        terms.setCurrency("INR");
+        terms.setMinimumCartValue(BigDecimal.ZERO);
+        request.setInitialVersion(terms);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> offerService.createOffer(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Percentage discount cannot exceed 100.");
+        verifyNoInteractions(offerRepository, offerVersionRepository, mapper);
+    }
+
     // -------------------------------------------------------------------------
     // CREATE OFFER
     // -------------------------------------------------------------------------

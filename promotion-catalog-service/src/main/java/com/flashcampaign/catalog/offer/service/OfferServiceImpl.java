@@ -58,6 +58,8 @@ public class OfferServiceImpl implements OfferService {
     @Transactional
     public OfferResponse createOffer(CreateOfferRequest request) {
 
+        validateTerms(request.getInitialVersion());
+
         log.info("Starting offer creation. offerCode={}, offerName={}",
                 request.getOfferCode(), request.getOfferName());
 
@@ -344,6 +346,8 @@ public class OfferServiceImpl implements OfferService {
             Long offerId,
             OfferTermsRequest request) {
 
+        validateTerms(request);
+
         log.info("Starting new offer version creation. offerId={}", offerId);
 
         // Step 1: Retrieve Offer
@@ -393,6 +397,14 @@ public class OfferServiceImpl implements OfferService {
 
         // Step 6: Return response
         return mapper.mapToVersionResponse(savedVersion);
+    }
+
+    private void validateTerms(OfferTermsRequest request) {
+        if (request.getOfferType() == com.flashcampaign.catalog.offer.enums.OfferType.PERCENTAGE
+                && request.getDiscountValue() != null
+                && request.getDiscountValue().compareTo(java.math.BigDecimal.valueOf(100)) > 0) {
+            throw new IllegalArgumentException("Percentage discount cannot exceed 100.");
+        }
     }
 
     // ============================================================
