@@ -26,9 +26,10 @@ FROM eclipse-temurin:17-jre-jammy AS runtime
 
 WORKDIR /app
 
-RUN addgroup --system spring
-
-RUN adduser --system --ingroup spring spring
+RUN addgroup --system spring \
+    && adduser --system --ingroup spring spring \
+    && mkdir -p /app/logs \
+    && chown spring:spring /app/logs
 
 COPY --from=build --chown=spring:spring /workspace/app.jar /app/app.jar
 
