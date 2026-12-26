@@ -13,16 +13,10 @@ COPY api-gateway/pom.xml api-gateway/pom.xml
 COPY promotion-catalog-service/pom.xml promotion-catalog-service/pom.xml
 COPY promotion-redemption-service/pom.xml promotion-redemption-service/pom.xml
 COPY campaign-analytics-lambda/pom.xml campaign-analytics-lambda/pom.xml
-COPY admin-server/pom.xml admin-server/pom.xml
-COPY api-gateway/pom.xml api-gateway/pom.xml
-COPY promotion-catalog-service/pom.xml promotion-catalog-service/pom.xml
-COPY promotion-redemption-service/pom.xml promotion-redemption-service/pom.xml
-
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl api-gateway -am dependency:go-offline
 
 COPY api-gateway/src api-gateway/src
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl api-gateway -am clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 -pl api-gateway -am clean package -DskipTests
 
 RUN cp api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar /workspace/app.jar
 
