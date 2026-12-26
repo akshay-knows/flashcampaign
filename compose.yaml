@@ -102,11 +102,11 @@ services:
     build: { context: ., dockerfile: admin-server/Dockerfile }
     restart: unless-stopped
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      # Local profile intentionally disables the Admin UI login.
+      # Keep this service bound to localhost; never expose it publicly.
+      SPRING_PROFILES_ACTIVE: local
       SERVER_PORT: "8085"
       EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-server:8761/eureka/
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
     ports: ["127.0.0.1:8085:8085"]
     depends_on:
       - discovery-server
