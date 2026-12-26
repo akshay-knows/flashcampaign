@@ -6,6 +6,7 @@ COPY . .
 RUN npm run build:production
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
+USER 101
 ENV API_GATEWAY_URL=http://api-gateway:8080
 ENV NGINX_ENVSUBST_FILTER=^API_GATEWAY_URL$
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template

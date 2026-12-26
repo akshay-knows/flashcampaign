@@ -20,7 +20,7 @@ spring:
               uri: lb://promotion-redemption-service
               order: -5
               predicates:
-                - Path=/api/v1/redemptions/**,/api/v1/internal/redemptions/**
+                - Path=/api/v1/redemptions/**
             - id: catalog-api
               uri: lb://promotion-catalog-service
               order: 10

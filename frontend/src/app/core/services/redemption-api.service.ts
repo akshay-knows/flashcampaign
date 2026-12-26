@@ -18,12 +18,4 @@ export class RedemptionApiService {
     const params = new HttpParams().set('customerId', customerId);
     return this.http.get<Redemption>(`${this.baseUrl}/redemptions/reservations/${encodeURIComponent(code)}`, { params });
   }
-
-  confirm(code: string, orderReference: string): Observable<Redemption> {
-    return this.http.post<Redemption>(`${this.baseUrl}/internal/redemptions/${encodeURIComponent(code)}/confirm`, { orderReference });
-  }
-
-  release(code: string, reason: string): Observable<Redemption> {
-    return this.http.post<Redemption>(`${this.baseUrl}/internal/redemptions/${encodeURIComponent(code)}/release`, { reason });
-  }
 }

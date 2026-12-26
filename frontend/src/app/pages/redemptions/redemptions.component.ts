@@ -18,8 +18,6 @@ export class RedemptionsComponent {
   loading = false;
   error = '';
   notice = '';
-  confirmForm = this.fb.nonNullable.group({ orderReference: ['', [Validators.required, Validators.maxLength(100)]] });
-  releaseForm = this.fb.nonNullable.group({ reason: ['', [Validators.required, Validators.maxLength(255)]] });
   private lastAttemptFingerprint = '';
   private lastAttemptIdempotencyKey = '';
 
@@ -77,32 +75,6 @@ export class RedemptionsComponent {
     this.api.getReservation(raw.reservationCode.trim(), raw.customerId.trim()).subscribe({
       next: result => { this.reservation = result; this.loading = false; },
       error: error => { this.error = this.errorMessage(error); this.loading = false; this.reservation = null; }
-    });
-  }
-
-  confirm(): void {
-    if (!this.reservation || this.reservation.status !== 'RESERVED' || this.confirmForm.invalid || this.loading) {
-      this.confirmForm.markAllAsTouched();
-      return;
-    }
-    this.loading = true;
-    this.error = '';
-    this.api.confirm(this.reservation.reservationCode, this.confirmForm.controls.orderReference.value.trim()).subscribe({
-      next: result => { this.reservation = result; this.notice = 'Reservation confirmed.'; this.loading = false; },
-      error: error => { this.error = this.errorMessage(error); this.loading = false; }
-    });
-  }
-
-  release(): void {
-    if (!this.reservation || this.reservation.status !== 'RESERVED' || this.releaseForm.invalid || this.loading) {
-      this.releaseForm.markAllAsTouched();
-      return;
-    }
-    this.loading = true;
-    this.error = '';
-    this.api.release(this.reservation.reservationCode, this.releaseForm.controls.reason.value.trim()).subscribe({
-      next: result => { this.reservation = result; this.notice = 'Reservation released.'; this.loading = false; },
-      error: error => { this.error = this.errorMessage(error); this.loading = false; }
     });
   }
 

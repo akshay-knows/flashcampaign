@@ -106,6 +106,22 @@ jobs:
           java-version: "17"
           cache: maven
 
+      - name: Validate SonarCloud token
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SONAR_TOKEN}" ]]; then
+            echo "::error::The repository secret SONAR_TOKEN is missing. Add a SonarCloud token with Execute Analysis permission."
+            exit 1
+          fi
+          response="$(curl --silent --show-error --fail --user "${SONAR_TOKEN}:" https://sonarcloud.io/api/authentication/validate)"
+          if ! grep -q '"valid":true' <<< "${response}"; then
+            echo "::error::SONAR_TOKEN is not valid for SonarCloud. Generate a new token and update the repository secret."
+            exit 1
+          fi
+
       # This job intentionally performs its own Maven build so Sonar analysis,
       # compilation metadata and JaCoCo reports are available while it runs
       # in parallel with the independent backend-tests job.

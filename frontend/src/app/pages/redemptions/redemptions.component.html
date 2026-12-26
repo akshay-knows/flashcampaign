@@ -1,4 +1,4 @@
-<div class="mb-4"><div class="section-eyebrow mb-2">CHECKOUT</div><h1 class="page-title mb-1">Reservations</h1><p class="page-subtitle">Create a promotion reservation or retrieve an existing reservation.</p></div>
+<div class="mb-4"><div class="section-eyebrow mb-2">CHECKOUT</div><h1 class="page-title mb-1">Reservations</h1><p class="page-subtitle">Create a promotion reservation or retrieve an existing reservation. Confirmation and release are handled by trusted order-service callbacks.</p></div>
 <div *ngIf="notice" class="alert alert-success">{{ notice }}</div>
 <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
 <div class="row g-3">
@@ -37,13 +37,6 @@
           <div class="detail-row"><span>Discount</span><strong>{{ reservation.discountAmount | currency:reservation.currency }}</strong></div>
           <div class="detail-row"><span>Payable</span><strong>{{ reservation.payableAmount | currency:reservation.currency }}</strong></div>
           <div class="detail-row"><span>Expires at</span><strong>{{ reservation.expiresAt | date:'medium' }}</strong></div>
-          <div *ngIf="reservation.status === 'RESERVED'" class="border-top mt-3 pt-3">
-            <div class="row g-3">
-              <div class="col-12 col-md-6"><form [formGroup]="confirmForm" (ngSubmit)="confirm()"><label class="form-label small fw-semibold">Order reference</label><input class="form-control" maxlength="100" formControlName="orderReference" placeholder="ORD-1001"><button type="submit" class="btn btn-success w-100 mt-2" [disabled]="loading">Confirm reservation</button></form></div>
-              <div class="col-12 col-md-6"><form [formGroup]="releaseForm" (ngSubmit)="release()"><label class="form-label small fw-semibold">Release reason</label><input class="form-control" maxlength="255" formControlName="reason" placeholder="ORDER_PAYMENT_FAILED"><button type="submit" class="btn btn-outline-danger w-100 mt-2" [disabled]="loading">Release reservation</button></form></div>
-            </div>
-            <p class="form-text mt-2 mb-0">These actions use the existing internal order callback endpoints and only apply to reserved records.</p>
-          </div>
         </div>
         <div *ngIf="!reservation" class="empty-state small">Reservation details will appear here.</div>
       </div>

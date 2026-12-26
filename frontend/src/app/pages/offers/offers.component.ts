@@ -31,7 +31,7 @@ export class OffersComponent implements OnInit {
     discountValue: [10, [Validators.required, Validators.min(0.01)]],
     currency: ['INR', [Validators.required, Validators.pattern(/^[A-Z]{3}$/)]],
     minimumCartValue: [0, [Validators.required, Validators.min(0)]],
-    maximumDiscountAmount: [500, Validators.min(0.01)]
+    maximumDiscountAmount: [500, Validators.min(0)]
   });
 
   ngOnInit(): void { this.loadOffers(); }
@@ -48,31 +48,44 @@ export class OffersComponent implements OnInit {
   createOffer(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const raw = this.form.getRawValue();
+    if (raw.offerType === 'PERCENTAGE' && Number(raw.discountValue) > 100) {
+      this.error = 'Percentage discount cannot exceed 100.';
+      this.form.controls.discountValue.setErrors({ maxPercentage: true });
+      this.form.controls.discountValue.markAsTouched();
+      return;
+    }
+
     const terms = this.toTerms(raw);
     this.saving = true;
     this.error = '';
-    const operation = this.editingOffer
-      ? this.api.createOfferVersion(this.editingOffer.id, terms)
-      : this.api.createOffer({ offerCode: raw.offerCode.trim(), offerName: raw.offerName.trim(), description: raw.description.trim(), initialVersion: terms });
-    operation.subscribe({
-      next: response => {
-        if ('versionNumber' in response) {
-          this.selectedVersion = response;
-          this.notice = `Offer updated as immutable version ${response.versionNumber}.`;
-        } else {
-          this.selectedVersion = null;
-          this.notice = `Offer ${response.offerCode} was saved with version ${response.latestVersionNumber}.`;
-          this.api.getOfferVersion(response.id, response.latestVersionNumber).subscribe({
-            next: version => this.selectedVersion = version,
-            error: err => this.error = this.errorMessage(err)
-          });
-        }
-        this.showForm = false;
-        this.editingOffer = null;
-        this.saving = false;
-        this.loadOffers();
+
+    if (this.editingOffer) {
+      const offerId = this.editingOffer.id;
+      this.api.createOfferVersion(offerId, terms).subscribe({
+        next: version => {
+          this.selectedVersion = version;
+          this.finishSave(`Offer updated as immutable version ${version.versionNumber}.`);
+        },
+        error: error => this.failSave(error)
+      });
+      return;
+    }
+
+    this.api.createOffer({
+      offerCode: raw.offerCode.trim(),
+      offerName: raw.offerName.trim(),
+      description: raw.description.trim(),
+      initialVersion: terms
+    }).subscribe({
+      next: offer => {
+        this.selectedVersion = null;
+        this.finishSave(`Offer ${offer.offerCode} was saved with version ${offer.latestVersionNumber}.`);
+        this.api.getOfferVersion(offer.id, offer.latestVersionNumber).subscribe({
+          next: version => this.selectedVersion = version,
+          error: error => this.error = this.errorMessage(error)
+        });
       },
-      error: err => { this.error = this.errorMessage(err); this.saving = false; }
+      error: error => this.failSave(error)
     });
   }
 
@@ -122,8 +135,34 @@ export class OffersComponent implements OnInit {
 
   cancelForm(): void {
     this.showForm = false;
+    this.resetForm();
+  }
+
+  private finishSave(message: string): void {
+    this.notice = message;
+    this.showForm = false;
+    this.saving = false;
+    this.resetForm();
+    this.loadOffers();
+  }
+
+  private failSave(error: unknown): void {
+    this.error = this.errorMessage(error);
+    this.saving = false;
+  }
+
+  private resetForm(): void {
     this.editingOffer = null;
-    this.form.reset({ offerCode: '', offerName: '', description: '', offerType: 'PERCENTAGE', discountValue: 10, currency: 'INR', minimumCartValue: 0, maximumDiscountAmount: 500 });
+    this.form.reset({
+      offerCode: '',
+      offerName: '',
+      description: '',
+      offerType: 'PERCENTAGE',
+      discountValue: 10,
+      currency: 'INR',
+      minimumCartValue: 0,
+      maximumDiscountAmount: 500
+    });
   }
 
   private toTerms(raw: { offerType: 'FLAT' | 'PERCENTAGE'; discountValue: number; currency: string; minimumCartValue: number; maximumDiscountAmount: number }): OfferTerms {
