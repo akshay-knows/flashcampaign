@@ -13,16 +13,10 @@ COPY api-gateway/pom.xml api-gateway/pom.xml
 COPY promotion-catalog-service/pom.xml promotion-catalog-service/pom.xml
 COPY promotion-redemption-service/pom.xml promotion-redemption-service/pom.xml
 COPY campaign-analytics-lambda/pom.xml campaign-analytics-lambda/pom.xml
-COPY admin-server/pom.xml admin-server/pom.xml
-COPY api-gateway/pom.xml api-gateway/pom.xml
-COPY promotion-catalog-service/pom.xml promotion-catalog-service/pom.xml
-COPY promotion-redemption-service/pom.xml promotion-redemption-service/pom.xml
-
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl discovery-server -am dependency:go-offline
 
 COPY discovery-server/src discovery-server/src
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl discovery-server -am clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 -pl discovery-server -am clean package -DskipTests
 
 RUN cp discovery-server/target/discovery-server-0.0.1-SNAPSHOT.jar /workspace/app.jar
 
