@@ -44,6 +44,24 @@ class OfferServiceImplTest {
     @InjectMocks
     private OfferServiceImpl offerService;
 
+    @Test
+    void createOffer_rejectsPercentageAboveOneHundredBeforePersistence() {
+        CreateOfferRequest request = new CreateOfferRequest();
+        request.setOfferCode("INVALID-PERCENT");
+        request.setOfferName("Invalid percentage");
+        OfferTermsRequest terms = new OfferTermsRequest();
+        terms.setOfferType(OfferType.PERCENTAGE);
+        terms.setDiscountValue(new BigDecimal("100.01"));
+        terms.setCurrency("INR");
+        terms.setMinimumCartValue(BigDecimal.ZERO);
+        request.setInitialVersion(terms);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> offerService.createOffer(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Percentage discount cannot exceed 100.");
+        verifyNoInteractions(offerRepository, offerVersionRepository, mapper);
+    }
+
     // -------------------------------------------------------------------------
     // CREATE OFFER
     // -------------------------------------------------------------------------
@@ -611,6 +629,27 @@ class OfferServiceImplTest {
     // -------------------------------------------------------------------------
     // CREATE OFFER VERSION
     // -------------------------------------------------------------------------
+
+    @Test
+    void createOfferVersion_rejectsPercentageAboveOneHundredBeforePersistence() {
+        // ARRANGE: A percentage greater than 100 is invalid for every offer version.
+        OfferTermsRequest request = new OfferTermsRequest();
+        request.setOfferType(OfferType.PERCENTAGE);
+        request.setDiscountValue(new BigDecimal("100.01"));
+        request.setCurrency("INR");
+        request.setMinimumCartValue(BigDecimal.ZERO);
+
+        // ACT
+        Throwable thrown = catchThrowable(() -> offerService.createOfferVersion(10L, request));
+
+        // ASSERT
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Percentage discount cannot exceed 100.");
+
+        // VERIFY: Reject invalid terms before reading or writing persistence state.
+        verifyNoInteractions(offerRepository, offerVersionRepository, mapper);
+    }
 
     @Test
     void createOfferVersion_shouldCreateNextVersion_whenOfferAndLatestVersionExist() {

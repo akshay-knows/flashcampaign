@@ -1,24 +1,30 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div><div class="section-eyebrow mb-2">CATALOG</div><h1 class="page-title mb-1">Offers</h1><p class="page-subtitle">Define reusable discount terms and immutable offer versions.</p></div>
-  <button class="btn btn-primary" (click)="showForm = !showForm"><i class="bi bi-plus-lg me-2"></i>{{ showForm ? 'Close form' : 'Create offer' }}</button>
+  <button class="btn btn-primary" (click)="showForm ? cancelForm() : showForm = true"><i class="bi bi-plus-lg me-2"></i>{{ showForm ? 'Close form' : 'Create offer' }}</button>
 </div>
 <div *ngIf="notice" class="alert alert-success alert-dismissible">{{ notice }}<button type="button" class="btn-close" (click)="notice = ''"></button></div>
 <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+<div *ngIf="selectedVersion" class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div><strong>{{ selectedVersion.offerCode }} · version {{ selectedVersion.versionNumber }}</strong><span class="ms-2">{{ selectedVersion.offerType === 'PERCENTAGE' ? selectedVersion.discountValue + '%' : selectedVersion.currency + ' ' + selectedVersion.discountValue }}</span><span class="ms-2 text-muted">Minimum cart {{ selectedVersion.currency }} {{ selectedVersion.minimumCartValue }}<span *ngIf="selectedVersion.maximumDiscountAmount != null"> · maximum discount {{ selectedVersion.currency }} {{ selectedVersion.maximumDiscountAmount }}</span></span></div>
+  <button type="button" class="btn-close" aria-label="Close" (click)="selectedVersion = null"></button>
+</div>
 <div *ngIf="showForm" class="card mb-4">
-  <div class="card-header bg-white py-3"><strong class="small">New offer and initial version</strong></div>
+  <div class="card-header bg-white py-3"><strong class="small">{{ editingOffer ? 'Edit offer terms' : 'New offer and initial version' }}</strong><span *ngIf="editingOffer" class="small text-muted ms-2">Saving creates a new immutable version. Offer identity and description remain unchanged.</span></div>
   <div class="card-body p-4">
     <form [formGroup]="form" (ngSubmit)="createOffer()">
       <div class="row g-3">
-        <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer code</label><input class="form-control" formControlName="offerCode" placeholder="SUMMER-OFFER"></div>
-        <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer name</label><input class="form-control" formControlName="offerName" placeholder="Summer discount"></div>
+        <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer code</label><input class="form-control" formControlName="offerCode" placeholder="SUMMER-OFFER" [readonly]="!!editingOffer"></div>
+        <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer name</label><input class="form-control" formControlName="offerName" placeholder="Summer discount" [readonly]="!!editingOffer"></div>
         <div class="col-12 col-md-4"><label class="form-label small fw-semibold">Offer type</label><select class="form-select" formControlName="offerType"><option value="PERCENTAGE">Percentage</option><option value="FLAT">Flat amount</option></select></div>
-        <div class="col-12"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" rows="2" formControlName="description"></textarea></div>
+        <div class="col-12"><label class="form-label small fw-semibold">{{ editingOffer ? 'Description (read-only)' : 'Description' }}</label><textarea class="form-control" rows="2" formControlName="description" [readonly]="!!editingOffer"></textarea></div>
         <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Discount value</label><input type="number" min="0.01" step="0.01" class="form-control" formControlName="discountValue"></div>
         <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Currency</label><input class="form-control" maxlength="3" formControlName="currency"></div>
         <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Minimum cart</label><input type="number" min="0" step="0.01" class="form-control" formControlName="minimumCartValue"></div>
-        <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Maximum discount</label><input type="number" min="0.01" step="0.01" class="form-control" formControlName="maximumDiscountAmount"></div>
+        <div class="col-6 col-md-3"><label class="form-label small fw-semibold">Maximum discount</label><input type="number" min="0" step="0.01" class="form-control" formControlName="maximumDiscountAmount"></div>
       </div>
-      <div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="showForm = false">Cancel</button><button class="btn btn-primary" type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Create offer' }}</button></div>
+      <div *ngIf="form.controls.discountValue.hasError('maxPercentage')" class="text-danger small mt-2">Percentage discount cannot exceed 100%.</div>
+      <div *ngIf="form.invalid && form.touched" class="text-danger small mt-3">Check required fields and enter valid discount amounts and a three-letter currency code. Maximum discount is optional.</div>
+      <div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-light" (click)="cancelForm()">Cancel</button><button class="btn btn-primary" type="submit" [disabled]="saving || loading">{{ saving ? 'Saving…' : editingOffer ? 'Save new version' : 'Create offer' }}</button></div>
     </form>
   </div>
 </div>
@@ -26,16 +32,17 @@
   <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center"><strong class="small">Configured offers</strong><button class="btn btn-sm btn-outline-secondary" (click)="loadOffers()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button></div>
   <div class="data-table-wrap">
     <table class="table table-hover mb-0">
-      <thead class="table-light"><tr><th>ID</th><th>Offer</th><th>Status</th><th>Latest version</th><th>Created</th></tr></thead>
+      <thead class="table-light"><tr><th>ID</th><th>Offer</th><th>Status</th><th>Latest version</th><th>Created</th><th></th></tr></thead>
       <tbody>
         <tr *ngFor="let offer of offers">
           <td class="text-muted">{{ offer.id }}</td><td><strong>{{ offer.offerName }}</strong><div class="small text-muted">{{ offer.offerCode }}</div><div class="small text-muted">{{ offer.description }}</div></td>
           <td><span class="badge" [ngClass]="offer.status === 'ACTIVE' ? 'text-bg-success' : 'text-bg-secondary'">{{ offer.status }}</span></td>
           <td>v{{ offer.latestVersionNumber }}</td>
           <td>{{ offer.createdAt | date:'mediumDate' }}</td>
+          <td class="text-end"><button class="btn btn-sm btn-outline-secondary me-1" (click)="viewOffer(offer)" [disabled]="saving || loading">Details</button><button class="btn btn-sm btn-outline-primary me-1" (click)="editOffer(offer)" [disabled]="saving || loading">Edit</button><button class="btn btn-sm btn-outline-secondary" (click)="toggleOffer(offer)" [disabled]="saving || loading">{{ offer.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}</button></td>
         </tr>
-        <tr *ngIf="!loading && offers.length === 0"><td colspan="5" class="empty-state">No offers found. Create the first offer above.</td></tr>
-        <tr *ngIf="loading"><td colspan="4" class="empty-state"><span class="spinner-border spinner-border-sm me-2"></span>Loading offers…</td></tr>
+        <tr *ngIf="!loading && offers.length === 0"><td colspan="6" class="empty-state">No offers found. Create the first offer above.</td></tr>
+        <tr *ngIf="loading"><td colspan="6" class="empty-state"><span class="spinner-border spinner-border-sm me-2"></span>Loading offers…</td></tr>
       </tbody>
     </table>
   </div>

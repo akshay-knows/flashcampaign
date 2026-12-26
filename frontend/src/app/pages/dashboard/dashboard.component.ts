@@ -22,11 +22,12 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     forkJoin({
       campaigns: this.catalogApi.getCampaigns({ page: 0, size: 100 }),
+      activeCampaigns: this.catalogApi.getCampaigns({ page: 0, size: 1, status: 'ACTIVE' }),
       offers: this.catalogApi.getOffers()
     }).subscribe({
-      next: ({ campaigns, offers }) => {
+      next: ({ campaigns, activeCampaigns, offers }) => {
         this.campaignCount = campaigns.totalElements;
-        this.activeCampaignCount = campaigns.content.filter(item => item.status === 'ACTIVE').length;
+        this.activeCampaignCount = activeCampaigns.totalElements;
         this.offerCount = offers.length;
         this.loading = false;
       },

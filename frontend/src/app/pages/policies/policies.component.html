@@ -18,14 +18,15 @@
         <div class="col-12 col-md-6"><label class="form-label small fw-semibold">Maximum redemptions</label><input class="form-control" type="number" min="1" formControlName="maxRedemptions"><div class="form-text">Total successful reservations allowed for this campaign.</div></div>
         <div class="col-12 col-md-6"><label class="form-label small fw-semibold">Maximum per customer</label><input class="form-control" type="number" min="1" formControlName="maxPerCustomer"><div class="form-text">Maximum number of redemptions per customer.</div></div>
       </div>
+      <div *ngIf="hasInvalidLimits" class="text-danger small mt-3">Maximum per customer cannot exceed maximum total redemptions.</div>
       <div *ngIf="policy" class="row g-3 mt-3">
         <div class="col-4"><div class="metric-label">Reserved</div><div class="h4 fw-bold">{{ policy.reservedCount }}</div></div>
         <div class="col-4"><div class="metric-label">Confirmed</div><div class="h4 fw-bold">{{ policy.confirmedCount }}</div></div>
         <div class="col-4"><div class="metric-label">Available</div><div class="h4 fw-bold">{{ policy.availableRedemptions }}</div></div>
       </div>
       <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
-        <button *ngIf="policy" type="button" class="btn btn-outline-secondary" (click)="toggleStatus()">{{ policy.status === 'ACTIVE' ? 'Deactivate policy' : 'Activate policy' }}</button>
-        <button type="submit" class="btn btn-primary" [disabled]="saving">{{ saving ? 'Saving…' : (policy ? 'Update policy' : 'Create policy') }}</button>
+        <button *ngIf="policy" type="button" class="btn btn-outline-secondary" (click)="toggleStatus()" [disabled]="saving || loading">{{ saving ? 'Saving…' : policy.status === 'ACTIVE' ? 'Deactivate policy' : 'Activate policy' }}</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || loading || form.invalid || hasInvalidLimits">{{ saving ? 'Saving…' : (policy ? 'Update policy' : 'Create policy') }}</button>
       </div>
     </form>
   </div>

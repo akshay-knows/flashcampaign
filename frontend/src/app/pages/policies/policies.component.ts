@@ -21,6 +21,11 @@ export class PoliciesComponent {
   error = '';
   notice = '';
 
+  get hasInvalidLimits(): boolean {
+    const limits = this.form.getRawValue();
+    return limits.maxPerCustomer > limits.maxRedemptions;
+  }
+
   form = this.fb.nonNullable.group({
     maxRedemptions: [1000, [Validators.required, Validators.min(1)]],
     maxPerCustomer: [5, [Validators.required, Validators.min(1)]]
@@ -52,6 +57,13 @@ export class PoliciesComponent {
 
   savePolicy(): void {
     if (this.form.invalid || !this.campaignCode.trim()) { this.form.markAllAsTouched(); return; }
+    // Mirror the backend's cross-field rule before sending the policy mutation.
+    // Keep the same cross-field quota rule as the redemption service.
+    if (this.hasInvalidLimits) {
+      this.error = 'Maximum per customer cannot exceed maximum total redemptions.';
+      return;
+    }
+
     const request = this.form.getRawValue();
     const isUpdate = this.policy !== null;
     this.saving = true;
@@ -70,11 +82,21 @@ export class PoliciesComponent {
   }
 
   toggleStatus(): void {
-    if (!this.policy) return;
+    if (!this.policy || this.saving || this.loading) return;
+
     const nextStatus = this.policy.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    this.saving = true;
+    this.error = '';
     this.api.updatePolicyStatus(this.campaignCode.trim(), nextStatus).subscribe({
-      next: policy => { this.policy = policy; this.notice = `Policy status changed to ${policy.status}.`; },
-      error: error => { this.error = this.errorMessage(error); }
+      next: policy => {
+        this.policy = policy;
+        this.notice = `Policy status changed to ${policy.status}.`;
+        this.saving = false;
+      },
+      error: error => {
+        this.error = this.errorMessage(error);
+        this.saving = false;
+      }
     });
   }
 

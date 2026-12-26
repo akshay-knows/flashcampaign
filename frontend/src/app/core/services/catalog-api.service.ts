@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Campaign, CreateCampaignRequest, CreateOfferRequest, Offer, PageResponse, RedemptionPolicy } from '../models/api.models';
+import { Campaign, CloneCampaignRequest, CreateCampaignRequest, CreateOfferRequest, Offer, OfferTerms, OfferVersion, PageResponse, RedemptionPolicy, UpdateCampaignRequest } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogApiService {
@@ -20,6 +20,18 @@ export class CatalogApiService {
     return this.http.post<Campaign>(`${this.baseUrl}/admin/campaigns`, request);
   }
 
+  getCampaign(code: string): Observable<Campaign> {
+    return this.http.get<Campaign>(`${this.baseUrl}/admin/campaigns/${encodeURIComponent(code)}`);
+  }
+
+  updateCampaign(code: string, request: UpdateCampaignRequest): Observable<Campaign> {
+    return this.http.put<Campaign>(`${this.baseUrl}/admin/campaigns/${encodeURIComponent(code)}`, request);
+  }
+
+  cloneCampaign(code: string, request: CloneCampaignRequest): Observable<Campaign> {
+    return this.http.post<Campaign>(`${this.baseUrl}/admin/campaigns/${encodeURIComponent(code)}/clone`, request);
+  }
+
   activateCampaign(code: string): Observable<Campaign> {
     return this.http.post<Campaign>(`${this.baseUrl}/admin/campaigns/${encodeURIComponent(code)}/activate`, {});
   }
@@ -34,6 +46,22 @@ export class CatalogApiService {
 
   createOffer(request: CreateOfferRequest): Observable<Offer> {
     return this.http.post<Offer>(`${this.baseUrl}/admin/offers`, request);
+  }
+
+  getOfferVersion(offerId: number, versionNumber: number): Observable<OfferVersion> {
+    return this.http.get<OfferVersion>(`${this.baseUrl}/admin/offers/${offerId}/versions/${versionNumber}`);
+  }
+
+  createOfferVersion(offerId: number, terms: OfferTerms): Observable<OfferVersion> {
+    return this.http.post<OfferVersion>(`${this.baseUrl}/admin/offers/${offerId}/versions`, terms);
+  }
+
+  activateOffer(offerId: number): Observable<Offer> {
+    return this.http.post<Offer>(`${this.baseUrl}/admin/offers/${offerId}/activate`, {});
+  }
+
+  deactivateOffer(offerId: number): Observable<Offer> {
+    return this.http.post<Offer>(`${this.baseUrl}/admin/offers/${offerId}/deactivate`, {});
   }
 
   getPolicy(code: string): Observable<RedemptionPolicy> {

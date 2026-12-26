@@ -8,6 +8,7 @@ import com.flashcampaign.catalog.offer.dto.response.OfferVersionResponse;
 import com.flashcampaign.catalog.offer.entity.Offer;
 import com.flashcampaign.catalog.offer.entity.OfferVersion;
 import com.flashcampaign.catalog.offer.enums.OfferStatus;
+import com.flashcampaign.catalog.offer.enums.OfferType;
 import com.flashcampaign.catalog.offer.mapper.OfferMapper;
 import com.flashcampaign.catalog.offer.repository.OfferRepository;
 import com.flashcampaign.catalog.offer.repository.OfferVersionRepository;
@@ -16,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -57,6 +59,8 @@ public class OfferServiceImpl implements OfferService {
     @Override
     @Transactional
     public OfferResponse createOffer(CreateOfferRequest request) {
+
+        validateTerms(request.getInitialVersion());
 
         log.info("Starting offer creation. offerCode={}, offerName={}",
                 request.getOfferCode(), request.getOfferName());
@@ -344,6 +348,8 @@ public class OfferServiceImpl implements OfferService {
             Long offerId,
             OfferTermsRequest request) {
 
+        validateTerms(request);
+
         log.info("Starting new offer version creation. offerId={}", offerId);
 
         // Step 1: Retrieve Offer
@@ -393,6 +399,22 @@ public class OfferServiceImpl implements OfferService {
 
         // Step 6: Return response
         return mapper.mapToVersionResponse(savedVersion);
+    }
+
+    /**
+     * Validates business rules shared by initial offers and later immutable versions.
+     * Bean Validation handles required fields; this method enforces the percentage ceiling.
+     */
+    private void validateTerms(OfferTermsRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Offer terms are required.");
+        }
+
+        if (request.getOfferType() == OfferType.PERCENTAGE
+                && request.getDiscountValue() != null
+                && request.getDiscountValue().compareTo(BigDecimal.valueOf(100)) > 0) {
+            throw new IllegalArgumentException("Percentage discount cannot exceed 100.");
+        }
     }
 
     // ============================================================

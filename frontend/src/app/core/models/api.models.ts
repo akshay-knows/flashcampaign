@@ -20,7 +20,7 @@ export interface CreateCampaignRequest {
 }
 export interface Offer {
   id: number; offerCode: string; offerName: string; description?: string;
-  status: 'ACTIVE'|'INACTIVE'; latestVersionNumber: number; createdAt: string; updatedAt: string;
+  status: 'DRAFT'|'ACTIVE'|'INACTIVE'; latestVersionNumber: number; createdAt: string; updatedAt: string;
 }
 export interface OfferTerms {
   offerType: 'FLAT'|'PERCENTAGE'; discountValue: number; currency: string;
@@ -28,6 +28,17 @@ export interface OfferTerms {
 }
 export interface CreateOfferRequest {
   offerCode: string; offerName: string; description: string; initialVersion: OfferTerms;
+}
+export interface OfferVersion extends OfferTerms {
+  id: number; offerId: number; offerCode: string; versionNumber: number; createdAt: string;
+}
+export interface UpdateCampaignRequest {
+  version: number; campaignName: string; promoCode: string; description: string;
+  startAt: string; endAt: string; offerId: number; offerVersionNumber: number;
+}
+export interface CloneCampaignRequest {
+  campaignCode: string; campaignName: string; promoCode: string; description: string;
+  startAt: string; endAt: string;
 }
 export interface RedemptionPolicy {
   id: number; campaignCode: string; maxRedemptions: number; maxPerCustomer: number;
