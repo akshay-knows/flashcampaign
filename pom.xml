@@ -8,17 +8,24 @@
   <name>FlashCampaign Parent</name>
   <description>Parent and aggregator POM for FlashCampaign services</description>
   <modules>
-    <module>discovery-server</module><module>admin-server</module><module>api-gateway</module>
-    <module>promotion-catalog-service</module><module>promotion-redemption-service</module>
+    <module>campaign-analytics-contract</module>
+    <module>discovery-server</module>
+    <module>admin-server</module>
+    <module>api-gateway</module>
+    <module>promotion-catalog-service</module>
+    <module>promotion-redemption-service</module>
+    <module>campaign-analytics-lambda</module>
   </modules>
   <properties>
     <java.version>17</java.version><spring-cloud.version>2025.0.3</spring-cloud.version>
     <spring-boot-admin.version>3.5.11</spring-boot-admin.version>
     <springdoc.version>2.10.1</springdoc.version><jacoco.version>0.8.16</jacoco.version>
+    <aws.sdk.version>2.61.4</aws.sdk.version>
   </properties>
   <dependencyManagement>
     <dependencies>
       <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId><version>${spring-cloud.version}</version><type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>software.amazon.awssdk</groupId><artifactId>bom</artifactId><version>${aws.sdk.version}</version><type>pom</type><scope>import</scope></dependency>
     </dependencies>
   </dependencyManagement>
   <build><pluginManagement><plugins>

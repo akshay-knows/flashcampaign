@@ -1,5 +1,7 @@
 package com.flashcampaign.redemption.redemption.service;
 
+import com.flashcampaign.analytics.contract.RedemptionAnalyticsEventType;
+import com.flashcampaign.redemption.analytics.outbox.service.RedemptionAnalyticsOutboxWriter;
 import com.flashcampaign.redemption.common.exception.RedemptionConflictException;
 import com.flashcampaign.redemption.common.exception.ReservationExpiredException;
 import com.flashcampaign.redemption.common.exception.ResourceNotFoundException;
@@ -31,6 +33,7 @@ public class RedemptionLifecycleTransactionService {
     private final CampaignRedemptionPolicyRepository policyRepository;
     private final CustomerCampaignUsageRepository usageRepository;
     private final RedemptionMapper mapper;
+    private final RedemptionAnalyticsOutboxWriter analyticsOutboxWriter;
     private final Clock clock;
 
     /*
@@ -64,6 +67,9 @@ public class RedemptionLifecycleTransactionService {
             policyRepository.save(aggregate.policy());
             usageRepository.save(aggregate.usage());
             redemptionRepository.saveAndFlush(redemption);
+            analyticsOutboxWriter.append(
+                    redemption, RedemptionAnalyticsEventType.REDEMPTION_EXPIRED,
+                    now, RedemptionStatus.RESERVED);
 
             log.info("Expired reservation rejected during confirmation. reservationCode={}", reservationCode);
             throw new ReservationExpiredException(
@@ -81,6 +87,9 @@ public class RedemptionLifecycleTransactionService {
         policyRepository.save(aggregate.policy());
         usageRepository.save(aggregate.usage());
         Redemption confirmed = redemptionRepository.saveAndFlush(redemption);
+        analyticsOutboxWriter.append(
+                confirmed, RedemptionAnalyticsEventType.REDEMPTION_CONFIRMED,
+                now, RedemptionStatus.RESERVED);
 
         log.info("Redemption confirmed. reservationCode={}, orderReference={}, discountAmount={}",
                 reservationCode, confirmed.getOrderReference(), confirmed.getDiscountAmount());
@@ -91,6 +100,7 @@ public class RedemptionLifecycleTransactionService {
     public RedemptionResponse release(String reservationCode, ReleaseRedemptionRequest request) {
         LockedAggregate aggregate = lockRedemptionAggregate(reservationCode);
         Redemption redemption = aggregate.redemption();
+        RedemptionStatus previousStatus = redemption.getStatus();
 
         if (redemption.getStatus() == RedemptionStatus.RELEASED
                 || redemption.getStatus() == RedemptionStatus.EXPIRED) {
@@ -124,6 +134,11 @@ public class RedemptionLifecycleTransactionService {
         policyRepository.save(aggregate.policy());
         usageRepository.save(aggregate.usage());
         Redemption updated = redemptionRepository.saveAndFlush(redemption);
+        RedemptionAnalyticsEventType eventType =
+                updated.getStatus() == RedemptionStatus.EXPIRED
+                        ? RedemptionAnalyticsEventType.REDEMPTION_EXPIRED
+                        : RedemptionAnalyticsEventType.REDEMPTION_RELEASED;
+        analyticsOutboxWriter.append(updated, eventType, now, previousStatus);
 
         log.info("Redemption release processed. reservationCode={}, status={}, reason={}",
                 reservationCode, updated.getStatus(), updated.getReleaseReason());
@@ -149,6 +164,9 @@ public class RedemptionLifecycleTransactionService {
         policyRepository.save(aggregate.policy());
         usageRepository.save(aggregate.usage());
         redemptionRepository.saveAndFlush(redemption);
+        analyticsOutboxWriter.append(
+                redemption, RedemptionAnalyticsEventType.REDEMPTION_EXPIRED,
+                now, RedemptionStatus.RESERVED);
 
         log.info("Reservation expired by scheduler. reservationCode={}, campaignCode={}",
                 reservationCode, redemption.getCampaignCode());

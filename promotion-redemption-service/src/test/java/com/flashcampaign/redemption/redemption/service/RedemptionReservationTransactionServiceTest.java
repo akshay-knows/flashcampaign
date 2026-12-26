@@ -1,5 +1,7 @@
 package com.flashcampaign.redemption.redemption.service;
 
+import com.flashcampaign.analytics.contract.RedemptionAnalyticsEventType;
+import com.flashcampaign.redemption.analytics.outbox.service.RedemptionAnalyticsOutboxWriter;
 import com.flashcampaign.redemption.common.exception.*;
 import com.flashcampaign.redemption.integration.catalog.dto.PromotionDetailsResponse;
 import com.flashcampaign.redemption.policy.entity.CampaignRedemptionPolicy;
@@ -36,6 +38,7 @@ class RedemptionReservationTransactionServiceTest {
     @Mock private CustomerCampaignUsageRepository usageRepository;
     @Mock private RedemptionRepository redemptionRepository;
     @Mock private RedemptionMapper mapper;
+    @Mock private RedemptionAnalyticsOutboxWriter analyticsOutboxWriter;
 
     private final Clock fixedClock =
             Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC);
@@ -45,14 +48,16 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: PRIMARY METHOD TEST - successful reservation
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         ReflectionTestUtils.setField(service, "reservationTtl", Duration.ofMinutes(10));
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId(" CUST-101 "); request.setPromoCode(" summer20 ");
         request.setCartReference(" CART-900 "); request.setCartAmount(new BigDecimal("2000.00"));
         request.setCurrency(" inr ");
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
-        promotion.setCampaignCode(" cmp-summer "); promotion.setPromoCode("SUMMER20");
+        promotion.setCampaignCode(" cmp-summer ");
+        promotion.setCampaignId(101L); promotion.setCampaignName("Summer Sale");
+        promotion.setPromoCode("SUMMER20");
         promotion.setOfferType(OfferType.PERCENTAGE); promotion.setDiscountValue(new BigDecimal("20"));
         promotion.setCurrency("INR"); promotion.setMinimumCartValue(new BigDecimal("500"));
         promotion.setMaximumDiscountAmount(new BigDecimal("500")); promotion.setOfferVersionNumber(3L);
@@ -92,6 +97,8 @@ class RedemptionReservationTransactionServiceTest {
                 () -> assertEquals("request-hash", saved.getRequestHash()),
                 () -> assertEquals("CUST-101", saved.getCustomerId()),
                 () -> assertEquals("CMP-SUMMER", saved.getCampaignCode()),
+                () -> assertEquals(101L, saved.getCampaignId()),
+                () -> assertEquals("Summer Sale", saved.getCampaignName()),
                 () -> assertEquals("SUMMER20", saved.getPromoCode()),
                 () -> assertEquals("CART-900", saved.getCartReference()),
                 () -> assertEquals(new BigDecimal("2000.00"), saved.getCartAmount()),
@@ -101,6 +108,13 @@ class RedemptionReservationTransactionServiceTest {
                 () -> assertEquals(OfferType.PERCENTAGE, saved.getOfferType()),
                 () -> assertEquals(RedemptionStatus.RESERVED, saved.getStatus()),
                 () -> assertEquals(LocalDateTime.of(2027, 1, 1, 10, 10), saved.getExpiresAt())
+        );
+
+        verify(analyticsOutboxWriter).append(
+                saved,
+                RedemptionAnalyticsEventType.REDEMPTION_RESERVED,
+                LocalDateTime.of(2027, 1, 1, 10, 0),
+                null
         );
 
         // VERIFY
@@ -118,7 +132,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: EDGE-CASE TEST - idempotency race recheck
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
         Redemption existing = Redemption.builder().customerId("CUST-101")
@@ -146,7 +160,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: NEGATIVE TEST - idempotency conflict
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
         Redemption existing = Redemption.builder().customerId("CUST-101")
@@ -170,7 +184,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: NEGATIVE TESTS - missing policy and inactive policy
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
         PromotionDetailsResponse missingPromotion = new PromotionDetailsResponse();
@@ -209,7 +223,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: NEGATIVE / BOUNDARY TEST - campaign limit reached
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
@@ -236,7 +250,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: NEGATIVE / BOUNDARY TEST - per-customer limit reached
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
@@ -268,7 +282,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: NEGATIVE TEST - usage row missing after create-if-absent
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
         PromotionDetailsResponse promotion = new PromotionDetailsResponse();
@@ -315,7 +329,7 @@ class RedemptionReservationTransactionServiceTest {
         // ASSERT
         for (Duration invalidTtl : new Duration[]{null, Duration.ZERO, Duration.ofSeconds(-1)}) {
             RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                    policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                    policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
             ReflectionTestUtils.setField(service, "reservationTtl", invalidTtl);
             assertThrows(IllegalStateException.class,
                     () -> service.reserve(request, "idem-1", "hash", promotion, BigDecimal.ONE));
@@ -331,7 +345,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: EDGE-CASE TEST - reservation TTL exceeds campaign remaining duration
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         ReflectionTestUtils.setField(service, "reservationTtl", Duration.ofMinutes(10));
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");
@@ -372,7 +386,7 @@ class RedemptionReservationTransactionServiceTest {
         // TEST TYPE: NEGATIVE / TIME-BOUNDARY TEST
         // ARRANGE
         RedemptionReservationTransactionService service = new RedemptionReservationTransactionService(
-                policyRepository, usageRepository, redemptionRepository, mapper, fixedClock);
+                policyRepository, usageRepository, redemptionRepository, mapper, analyticsOutboxWriter, fixedClock);
         ReflectionTestUtils.setField(service, "reservationTtl", Duration.ofMinutes(10));
         CreateRedemptionRequest request = new CreateRedemptionRequest();
         request.setCustomerId("CUST-101");

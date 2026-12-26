@@ -6,17 +6,18 @@ FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
 
 COPY pom.xml ./
+COPY campaign-analytics-contract/pom.xml campaign-analytics-contract/pom.xml
 COPY discovery-server/pom.xml discovery-server/pom.xml
 COPY admin-server/pom.xml admin-server/pom.xml
 COPY api-gateway/pom.xml api-gateway/pom.xml
 COPY promotion-catalog-service/pom.xml promotion-catalog-service/pom.xml
 COPY promotion-redemption-service/pom.xml promotion-redemption-service/pom.xml
+COPY campaign-analytics-lambda/pom.xml campaign-analytics-lambda/pom.xml
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl promotion-redemption-service -am dependency:go-offline
-
+COPY campaign-analytics-contract/src campaign-analytics-contract/src
 COPY promotion-redemption-service/src promotion-redemption-service/src
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -pl promotion-redemption-service -am clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 -pl promotion-redemption-service -am clean package -DskipTests
 
 RUN cp promotion-redemption-service/target/promotion-redemption-service-0.0.1-SNAPSHOT.jar /workspace/app.jar
 
@@ -25,9 +26,10 @@ FROM eclipse-temurin:17-jre-jammy AS runtime
 
 WORKDIR /app
 
-RUN addgroup --system spring
-
-RUN adduser --system --ingroup spring spring
+RUN addgroup --system spring \
+    && adduser --system --ingroup spring spring \
+    && mkdir -p /app/logs \
+    && chown spring:spring /app/logs
 
 COPY --from=build --chown=spring:spring /workspace/app.jar /app/app.jar
 

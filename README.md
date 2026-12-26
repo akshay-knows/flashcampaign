@@ -29,6 +29,7 @@ FlashCampaign is a standalone backend promotion platform that an e-commerce appl
 - [Technology stack](#technology-stack)
 - [Observability](#observability)
 - [Run locally with Docker Compose](#run-locally-with-docker-compose)
+- [Angular administration UI](#angular-administration-ui)
 - [API access and Bruno collection](#api-access-and-bruno-collection)
 - [Useful commands](#useful-commands)
 - [Deployment direction](#deployment-direction)
@@ -187,6 +188,7 @@ Eureka tracks registered service instances. Spring Boot Admin discovers register
 | Distributed tracing | Micrometer Tracing, Brave, Zipkin |
 | Logs and dashboards | Grafana Alloy, Loki, Grafana |
 | Containers | Docker multi-stage builds, Docker Compose |
+| Frontend | Angular 22, TypeScript, Bootstrap 5.3.9, Nginx |
 | API workflow testing | Bruno |
 
 ## Observability
@@ -203,7 +205,7 @@ Grafana starts with Prometheus, Loki and Zipkin data sources provisioned from th
 
 ## Run locally with Docker Compose
 
-The repository includes Dockerfiles for all five Spring Boot applications and a Compose file that starts the applications, MySQL and the local observability stack.
+The repository includes Dockerfiles for all five Spring Boot applications and an optional Angular/Nginx frontend container. Compose starts the backend, MySQL and observability stack; the frontend is opt-in through the `frontend` profile.
 
 ### Prerequisites
 
@@ -260,6 +262,7 @@ The first startup builds the five application images and downloads the supportin
 
 | Component | URL |
 |---|---|
+| Angular administration UI (optional profile) | [http://localhost:4200](http://localhost:4200) |
 | API Gateway | [http://localhost:8080](http://localhost:8080) |
 | Promotion Catalog API | [http://localhost:8081](http://localhost:8081) |
 | Promotion Redemption API | [http://localhost:8082](http://localhost:8082) |
@@ -276,9 +279,35 @@ The first startup builds the five application images and downloads the supportin
 | Loki | Log query API | [http://localhost:3100](http://localhost:3100) |
 | Grafana Alloy | Collector status and component graph | [http://localhost:12345/graph](http://localhost:12345/graph) |
 
-Grafana credentials are controlled by GRAFANA_ADMIN_USER and GRAFANA_ADMIN_PASSWORD in .env. Spring Boot Admin credentials are controlled by ADMIN_USERNAME and ADMIN_PASSWORD.
+Grafana credentials are controlled by GRAFANA_ADMIN_USER and GRAFANA_ADMIN_PASSWORD in .env. In the local Docker Compose profile, Spring Boot Admin is intentionally available without a login and is bound to 127.0.0.1:8085. Non-local deployments must explicitly activate the prod profile and provide ADMIN_PASSWORD through the deployment secret manager; authentication remains enabled there.
 
 > **First startup:** allow the databases and Spring Boot applications to complete initialization. Check docker compose ps and the service logs if a UI or API is not ready immediately.
+
+## Angular administration UI
+
+The repository includes a separate Angular 22 + TypeScript administration console in `frontend/`. Bootstrap 5.3.9 is used for the responsive layout and form controls. The UI has standalone components and dedicated services for campaign management, offer management, redemption policies and reservation lookup/creation.
+
+### Start with Docker Compose
+
+```bash
+docker compose --profile frontend up --build -d
+```
+
+Open [http://localhost:4200](http://localhost:4200). The frontend is an independent Nginx container on the existing Compose network. It forwards same-origin `/api/` requests to the API Gateway, so browser calls do not need a separate CORS policy. The service is behind the optional `frontend` profile; ordinary `docker compose up` continues to start the backend stack without the UI.
+
+For local Angular development:
+
+```powershell
+cd frontend
+npm install
+npm start
+```
+
+Open [http://localhost:4200](http://localhost:4200). The development server proxies `/api/` requests to the API Gateway at `http://localhost:8080`.
+
+**Security boundary:** the current backend does not yet enforce user authentication for admin APIs, and the analytics API Gateway uses `AWS_IAM`. Keep the admin UI private/loopback-only. Do not add AWS access keys to Angular. Browser access to analytics requires Cognito-issued temporary credentials or a server-side signing proxy; the Analytics page documents this dependency. Public deployment must wait until backend authentication and authorization are implemented and verified.
+
+The frontend is a separate deployable container and is not packaged into any Spring Boot service JAR. See [frontend/README.md](frontend/README.md) for build and deployment details.
 
 ## API access and Bruno collection
 
@@ -397,3 +426,54 @@ This is an actively developed portfolio project. Issues, bug reports, implementa
   <strong>FlashCampaign</strong><br/>
   Built to explore practical backend engineering: domain boundaries, REST APIs, service discovery, reliable redemption workflows, testing, containers and observability.
 </p>
+
+
+## Campaign Performance Analytics (AWS extension)
+
+The analytics extension adds an asynchronous campaign performance pipeline without moving transactional records out of the existing Redemption MySQL database.
+
+### Event flow
+
+```text
+Redemption Service transaction
+  ├── Update redemption state in MySQL
+  └── Insert versioned event into redemption_analytics_outbox
+             |
+             v
+Scheduled outbox relay → Amazon SQS → Java 17 Lambda
+                                      |
+                                      v
+                         S3 event objects (UTC date partition)
+                                      |
+                                      v
+                              Athena SQL reports
+                              /              \
+                 EventBridge schedule     API Gateway
+                         |                    |
+                    Report Lambda        API Lambda
+                         |                    |
+                       SNS email          JSON response
+```
+
+The `campaign-analytics-contract` module contains the shared event schema. The Redemption Service writes RESERVED, CONFIRMED, RELEASED and EXPIRED events in the same MySQL transaction as their corresponding state transition. A scheduled relay publishes committed outbox rows to SQS with leases and exponential retry. Delivery is treated as at-least-once; the S3 writer uses eventId as a deterministic object key.
+
+The `campaign-analytics-lambda` module builds one shaded JAR containing three handlers:
+
+| Handler | Trigger | Responsibility |
+|---|---|---|
+| `RedemptionEventS3Handler` | SQS | Writes event JSON to S3 and returns partial batch failures |
+| `DailyCampaignReportHandler` | EventBridge Scheduler | Runs Athena SQL for the previous UTC day and publishes a plain-text SNS email |
+| `CampaignAnalyticsApiHandler` | API Gateway REST API | Returns campaign summary or daily breakdown JSON |
+
+Athena DDL and a sample report query are under `aws/analytics/athena/`. Manual resource creation, IAM templates, environment variables and smoke-test steps are in [aws/analytics/CONSOLE_SETUP.md](aws/analytics/CONSOLE_SETUP.md).
+
+### Build and test
+
+```powershell
+mvn -pl promotion-redemption-service -am clean test
+mvn -pl campaign-analytics-lambda -am clean package
+```
+
+The SQS publisher is disabled by default for local development. Enable it only after a queue URL and an AWS IAM task role with `sqs:SendMessage` permission have been configured.
+
+**Deployment status:** source code, SQL, IAM templates and Console instructions are included in this branch. AWS resources have not yet been created or deployed. One-object-per-event S3 writes are appropriate for a portfolio-scale workload; compaction or Firehose can be considered if throughput grows.

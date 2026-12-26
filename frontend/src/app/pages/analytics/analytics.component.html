@@ -1,0 +1,19 @@
+<div class="mb-4"><div class="section-eyebrow mb-2">REPORTING</div><h1 class="page-title mb-1">Campaign analytics</h1><p class="page-subtitle">Campaign performance from the S3 and Athena analytics pipeline.</p></div>
+<div class="card">
+  <div class="card-body p-4 p-lg-5">
+    <div class="d-flex align-items-start gap-3">
+      <div class="analytics-icon"><i class="bi bi-shield-lock"></i></div>
+      <div>
+        <span class="badge text-bg-warning mb-2">Browser access not enabled</span>
+        <h2 class="h5 fw-bold">Analytics API is protected by AWS IAM</h2>
+        <p class="text-muted mb-3">The API Gateway endpoints use AWS Signature Version 4. A browser application must not contain permanent AWS access keys. This UI intentionally does not attempt an unsigned request or store AWS credentials.</p>
+        <h3 class="h6 fw-semibold">What is needed to enable this page?</h3>
+        <ol class="small text-muted ps-3 mb-3">
+          <li class="mb-2">A Cognito Identity Pool or authenticated identity provider that issues short-lived AWS credentials with narrowly scoped invoke permission; or</li>
+          <li>A server-side signing proxy that uses an ECS task role and forwards only the approved analytics requests.</li>
+        </ol>
+        <p class="small mb-0">Until that access layer is implemented, test the three analytics endpoints with Bruno using AWS SigV4. The campaign management and reservation screens use the local API Gateway proxy and are unaffected.</p>
+      </div>
+    </div>
+  </div>
+</div>

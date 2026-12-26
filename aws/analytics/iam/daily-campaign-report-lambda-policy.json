@@ -1,0 +1,44 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunAndReadAthenaQueries",
+      "Effect": "Allow",
+      "Action": ["athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults", "athena:GetWorkGroup"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadCatalogMetadata",
+      "Effect": "Allow",
+      "Action": ["glue:GetDatabase", "glue:GetDatabases", "glue:GetTable", "glue:GetTables", "glue:GetPartition", "glue:GetPartitions"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ListAnalyticsBucket",
+      "Effect": "Allow",
+      "Action": ["s3:GetBucketLocation", "s3:ListBucket"],
+      "Resource": "arn:aws:s3:::YOUR_ANALYTICS_BUCKET"
+    },
+    {
+      "Sid": "ReadEventsAndReadWriteAthenaResults",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": [
+        "arn:aws:s3:::YOUR_ANALYTICS_BUCKET/campaign-analytics/events/*",
+        "arn:aws:s3:::YOUR_ANALYTICS_BUCKET/campaign-analytics/athena-results/*"
+      ]
+    },
+    {
+      "Sid": "PublishDailyCampaignReport",
+      "Effect": "Allow",
+      "Action": ["sns:Publish"],
+      "Resource": "arn:aws:sns:REGION:ACCOUNT_ID:flashcampaign-daily-campaign-reports"
+    },
+    {
+      "Sid": "WriteLambdaLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "*"
+    }
+  ]
+}

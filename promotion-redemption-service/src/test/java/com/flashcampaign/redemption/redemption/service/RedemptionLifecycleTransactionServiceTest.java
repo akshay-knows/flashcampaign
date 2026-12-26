@@ -1,5 +1,7 @@
 package com.flashcampaign.redemption.redemption.service;
 
+import com.flashcampaign.analytics.contract.RedemptionAnalyticsEventType;
+import com.flashcampaign.redemption.analytics.outbox.service.RedemptionAnalyticsOutboxWriter;
 import com.flashcampaign.redemption.common.exception.RedemptionConflictException;
 import com.flashcampaign.redemption.common.exception.ReservationExpiredException;
 import com.flashcampaign.redemption.common.exception.ResourceNotFoundException;
@@ -38,6 +40,7 @@ class RedemptionLifecycleTransactionServiceTest {
     @Mock private CampaignRedemptionPolicyRepository policyRepository;
     @Mock private CustomerCampaignUsageRepository usageRepository;
     @Mock private RedemptionMapper mapper;
+    @Mock private RedemptionAnalyticsOutboxWriter analyticsOutboxWriter;
 
     private final Clock clock = Clock.fixed(
             Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC);
@@ -47,7 +50,7 @@ class RedemptionLifecycleTransactionServiceTest {
     void setUp() {
         // Arrange common unit dependencies. Each test creates its own business data inline.
         service = new RedemptionLifecycleTransactionService(
-                redemptionRepository, policyRepository, usageRepository, mapper, clock);
+                redemptionRepository, policyRepository, usageRepository, mapper, analyticsOutboxWriter, clock);
     }
 
     @Test
@@ -99,6 +102,9 @@ class RedemptionLifecycleTransactionServiceTest {
         verify(policyRepository).save(policy);
         verify(usageRepository).save(usage);
         verify(redemptionRepository).saveAndFlush(redemption);
+        verify(analyticsOutboxWriter).append(redemption,
+                RedemptionAnalyticsEventType.REDEMPTION_CONFIRMED,
+                LocalDateTime.of(2027, 1, 1, 10, 0), RedemptionStatus.RESERVED);
         verify(mapper).toResponse(redemption);
     }
 
@@ -229,6 +235,9 @@ class RedemptionLifecycleTransactionServiceTest {
         verify(policyRepository).save(policy);
         verify(usageRepository).save(usage);
         verify(redemptionRepository).saveAndFlush(redemption);
+        verify(analyticsOutboxWriter).append(redemption,
+                RedemptionAnalyticsEventType.REDEMPTION_EXPIRED,
+                LocalDateTime.of(2027, 1, 1, 10, 0), RedemptionStatus.RESERVED);
         verifyNoInteractions(mapper);
     }
 
@@ -304,6 +313,9 @@ class RedemptionLifecycleTransactionServiceTest {
         verify(policyRepository).save(policy);
         verify(usageRepository).save(usage);
         verify(redemptionRepository).saveAndFlush(redemption);
+        verify(analyticsOutboxWriter).append(redemption,
+                RedemptionAnalyticsEventType.REDEMPTION_RELEASED,
+                LocalDateTime.of(2027, 1, 1, 10, 0), RedemptionStatus.RESERVED);
         verify(mapper).toResponse(redemption);
     }
 
@@ -343,6 +355,9 @@ class RedemptionLifecycleTransactionServiceTest {
         assertEquals(0, usage.getReservedCount());
         // VERIFY
         verify(redemptionRepository).saveAndFlush(redemption);
+        verify(analyticsOutboxWriter).append(redemption,
+                RedemptionAnalyticsEventType.REDEMPTION_EXPIRED,
+                LocalDateTime.of(2027, 1, 1, 10, 0), RedemptionStatus.RESERVED);
         verify(mapper).toResponse(redemption);
     }
 
@@ -384,6 +399,9 @@ class RedemptionLifecycleTransactionServiceTest {
         verify(policyRepository).save(policy);
         verify(usageRepository).save(usage);
         verify(redemptionRepository).saveAndFlush(redemption);
+        verify(analyticsOutboxWriter).append(redemption,
+                RedemptionAnalyticsEventType.REDEMPTION_RELEASED,
+                LocalDateTime.of(2027, 1, 1, 10, 0), RedemptionStatus.CONFIRMED);
     }
 
     @ParameterizedTest
@@ -517,6 +535,9 @@ class RedemptionLifecycleTransactionServiceTest {
         verify(policyRepository).save(policy);
         verify(usageRepository).save(usage);
         verify(redemptionRepository).saveAndFlush(redemption);
+        verify(analyticsOutboxWriter).append(redemption,
+                RedemptionAnalyticsEventType.REDEMPTION_EXPIRED,
+                LocalDateTime.of(2027, 1, 1, 10, 0), RedemptionStatus.RESERVED);
         verifyNoInteractions(mapper);
     }
 

@@ -1,0 +1,29 @@
+<div class="app-frame">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></span>
+      <span><strong>FlashCampaign</strong><small>Promotion console</small></span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="app-nav">
+      <a routerLink="/dashboard" routerLinkActive="active"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+      <a routerLink="/campaigns" routerLinkActive="active"><i class="bi bi-megaphone"></i><span>Campaigns</span></a>
+      <a routerLink="/offers" routerLinkActive="active"><i class="bi bi-tags"></i><span>Offers</span></a>
+      <a routerLink="/policies" routerLinkActive="active"><i class="bi bi-shield-check"></i><span>Redemption policies</span></a>
+      <a routerLink="/redemptions" routerLinkActive="active"><i class="bi bi-receipt"></i><span>Reservations</span></a>
+      <a routerLink="/analytics" routerLinkActive="active"><i class="bi bi-graph-up-arrow"></i><span>Analytics</span></a>
+    </nav>
+    <div class="sidebar-footer"><span class="status-dot"></span><span>Local / private workspace</span></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <div><div class="topbar-eyebrow">FLASHCAMPAIGN / WORKSPACE</div><div class="topbar-title">Promotion management</div></div>
+      <div class="topbar-meta"><i class="bi bi-hdd-network"></i> API Gateway <span class="meta-dot"></span> <span>Local</span></div>
+    </header>
+    <div class="security-notice">
+      <i class="bi bi-info-circle"></i>
+      <span>Development console. The current backend does not yet enforce user authentication. Keep this UI private and do not expose admin operations publicly.</span>
+    </div>
+    <section class="page-content"><router-outlet /></section>
+  </main>
+</div>

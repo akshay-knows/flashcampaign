@@ -10,7 +10,7 @@ services:
       MYSQL_USER: flashcampaign
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     ports:
-      - "127.0.0.1:3306:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
@@ -85,16 +85,28 @@ services:
       - promotion-redemption-service
     networks: [flashcampaign]
 
+  frontend:
+    image: flashcampaign-frontend:local
+    build: { context: ./frontend, dockerfile: Dockerfile }
+    restart: unless-stopped
+    profiles: ["frontend"]
+    environment:
+      API_GATEWAY_URL: http://api-gateway:8080
+      NGINX_ENVSUBST_FILTER: ^API_GATEWAY_URL$
+    ports: ["127.0.0.1:4200:8080"]
+    depends_on: [api-gateway]
+    networks: [flashcampaign]
+
   admin-server:
     image: flashcampaign-admin:local
     build: { context: ., dockerfile: admin-server/Dockerfile }
     restart: unless-stopped
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      # Local profile intentionally disables the Admin UI login.
+      # Keep this service bound to localhost; never expose it publicly.
+      SPRING_PROFILES_ACTIVE: local
       SERVER_PORT: "8085"
       EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://discovery-server:8761/eureka/
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
     ports: ["127.0.0.1:8085:8085"]
     depends_on:
       - discovery-server

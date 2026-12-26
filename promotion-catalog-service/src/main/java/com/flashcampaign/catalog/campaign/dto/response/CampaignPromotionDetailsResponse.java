@@ -15,6 +15,7 @@ public class CampaignPromotionDetailsResponse {
 
     private Long campaignId;
     private String campaignCode;
+    private String campaignName;
     private String promoCode;
     private CampaignStatus status;
 
@@ -40,6 +41,7 @@ public class CampaignPromotionDetailsResponse {
      * {
      *   "campaignId": 101,
      *   "campaignCode": "SUMMER2027",
+     *   "campaignName": "Summer Sale",
      *   "promoCode": "SUMMER20",
      *   "status": "ACTIVE",
      *   "startAt": "2027-01-01T00:00:00",

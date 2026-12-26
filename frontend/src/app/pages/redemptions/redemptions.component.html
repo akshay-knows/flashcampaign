@@ -1,0 +1,45 @@
+<div class="mb-4"><div class="section-eyebrow mb-2">CHECKOUT</div><h1 class="page-title mb-1">Reservations</h1><p class="page-subtitle">Create a promotion reservation or retrieve an existing reservation.</p></div>
+<div *ngIf="notice" class="alert alert-success">{{ notice }}</div>
+<div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+<div class="row g-3">
+  <div class="col-12 col-xl-6">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3"><strong class="small">Create reservation</strong></div>
+      <div class="card-body p-4">
+        <form [formGroup]="reserveForm" (ngSubmit)="reserve()">
+          <div class="mb-3"><label class="form-label small fw-semibold">Customer ID</label><input class="form-control" formControlName="customerId" placeholder="CUST-1001"></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Promo code</label><input class="form-control" formControlName="promoCode" placeholder="SUMMER20"></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Cart reference</label><input class="form-control" formControlName="cartReference" placeholder="CART-1001"></div>
+          <div class="row g-3">
+            <div class="col-8"><label class="form-label small fw-semibold">Cart amount</label><input class="form-control" type="number" min="0.01" step="0.01" formControlName="cartAmount"></div>
+            <div class="col-4"><label class="form-label small fw-semibold">Currency</label><input class="form-control" maxlength="3" formControlName="currency"></div>
+          </div>
+          <button class="btn btn-primary w-100 mt-4" type="submit" [disabled]="loading">{{ loading ? 'Processing…' : 'Reserve promotion' }}</button>
+          <p class="form-text mt-2 mb-0">A fresh Idempotency-Key is generated for each reservation attempt.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-xl-6">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3"><strong class="small">Find reservation</strong></div>
+      <div class="card-body p-4">
+        <form [formGroup]="lookupForm" (ngSubmit)="lookup()">
+          <div class="mb-3"><label class="form-label small fw-semibold">Reservation code</label><input class="form-control" formControlName="reservationCode" placeholder="RSV-..."></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Customer ID</label><input class="form-control" formControlName="customerId" placeholder="CUST-1001"></div>
+          <button class="btn btn-outline-primary w-100" type="submit" [disabled]="loading"><i class="bi bi-search me-2"></i>Find reservation</button>
+        </form>
+        <div *ngIf="reservation" class="reservation-summary mt-4">
+          <div class="d-flex justify-content-between align-items-center mb-3"><strong>Reservation details</strong><span class="badge" [ngClass]="{'text-bg-success': reservation.status === 'CONFIRMED', 'text-bg-primary': reservation.status === 'RESERVED', 'text-bg-secondary': reservation.status === 'RELEASED' || reservation.status === 'EXPIRED'}">{{ reservation.status }}</span></div>
+          <div class="detail-row"><span>Reservation</span><strong>{{ reservation.reservationCode }}</strong></div>
+          <div class="detail-row"><span>Campaign</span><strong>{{ reservation.campaignCode }}</strong></div>
+          <div class="detail-row"><span>Cart amount</span><strong>{{ reservation.cartAmount | currency:reservation.currency }}</strong></div>
+          <div class="detail-row"><span>Discount</span><strong>{{ reservation.discountAmount | currency:reservation.currency }}</strong></div>
+          <div class="detail-row"><span>Payable</span><strong>{{ reservation.payableAmount | currency:reservation.currency }}</strong></div>
+          <div class="detail-row"><span>Expires at</span><strong>{{ reservation.expiresAt | date:'medium' }}</strong></div>
+        </div>
+        <div *ngIf="!reservation" class="empty-state small">Reservation details will appear here.</div>
+      </div>
+    </div>
+  </div>
+</div>

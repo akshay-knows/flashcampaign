@@ -1,5 +1,7 @@
 package com.flashcampaign.redemption.redemption.service;
 
+import com.flashcampaign.analytics.contract.RedemptionAnalyticsEventType;
+import com.flashcampaign.redemption.analytics.outbox.service.RedemptionAnalyticsOutboxWriter;
 import com.flashcampaign.redemption.common.exception.IdempotencyConflictException;
 import com.flashcampaign.redemption.common.exception.PromotionEligibilityException;
 import com.flashcampaign.redemption.common.exception.RedemptionConflictException;
@@ -38,6 +40,7 @@ public class RedemptionReservationTransactionService {
     private final CustomerCampaignUsageRepository usageRepository;
     private final RedemptionRepository redemptionRepository;
     private final RedemptionMapper mapper;
+    private final RedemptionAnalyticsOutboxWriter analyticsOutboxWriter;
     private final Clock clock;
 
     @Value("${redemption.reservation-ttl:PT10M}")
@@ -120,6 +123,8 @@ public class RedemptionReservationTransactionService {
                 .requestHash(requestHash)
                 .customerId(customerId)
                 .campaignCode(campaignCode)
+                .campaignId(promotion.getCampaignId())
+                .campaignName(promotion.getCampaignName())
                 .promoCode(request.getPromoCode().trim().toUpperCase(Locale.ROOT))
                 .cartReference(request.getCartReference().trim())
                 .cartAmount(request.getCartAmount())
@@ -136,6 +141,8 @@ public class RedemptionReservationTransactionService {
 
         // Flush inside the transaction so a persistence error rolls the counters back too.
         Redemption saved = redemptionRepository.saveAndFlush(redemption);
+        analyticsOutboxWriter.append(
+                saved, RedemptionAnalyticsEventType.REDEMPTION_RESERVED, now, null);
 
         log.info("Redemption reserved. reservationCode={}, campaignCode={}, customerId={}, discountAmount={}, expiresAt={}",
                 saved.getReservationCode(), campaignCode, customerId, discountAmount, expiresAt);

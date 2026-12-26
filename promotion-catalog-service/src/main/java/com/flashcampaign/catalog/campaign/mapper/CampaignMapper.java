@@ -106,6 +106,7 @@ public class CampaignMapper {
                 CampaignPromotionDetailsResponse.builder()
                         .campaignId(campaign.getId())
                         .campaignCode(campaign.getCampaignCode())
+                        .campaignName(campaign.getCampaignName())
                         .promoCode(campaign.getPromoCode())
                         .status(campaign.getStatus())
 
