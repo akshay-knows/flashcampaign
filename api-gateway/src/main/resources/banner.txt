@@ -1,0 +1,15 @@
+${AnsiColor.CYAN}
++==============================================================================+
+|                              FLASHCAMPAIGN                                   |
+|                               API GATEWAY                                |
++==============================================================================+
+|  CLIENT REQUESTS -> API GATEWAY -> BACKEND SERVICES                          |
++------------------------------------------------------------------------------+
+${AnsiColor.DEFAULT}
+  SERVICE : ${spring.application.name}
+  PURPOSE : Routes API requests to Catalog and Redemption services
+  PORT    : ${server.port}
+  JAVA    : ${java.version}
+  HEALTH  : /actuator/health
+
+${AnsiColor.CYAN}+==============================================================================+${AnsiColor.DEFAULT}

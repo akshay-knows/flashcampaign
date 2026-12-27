@@ -1,0 +1,15 @@
+${AnsiColor.MAGENTA}
++==============================================================================+
+|                              FLASHCAMPAIGN                                   |
+|                               DISCOVERY SERVER                           |
++==============================================================================+
+|  SERVICE REGISTRATION | SERVICE DISCOVERY                                    |
++------------------------------------------------------------------------------+
+${AnsiColor.DEFAULT}
+  SERVICE : ${spring.application.name}
+  PURPOSE : Eureka service registry
+  PORT    : ${server.port}
+  JAVA    : ${java.version}
+  HEALTH  : /actuator/health
+
+${AnsiColor.MAGENTA}+==============================================================================+${AnsiColor.DEFAULT}
