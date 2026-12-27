@@ -1,0 +1,15 @@
+${AnsiColor.BLUE}
++==============================================================================+
+|                              FLASHCAMPAIGN                                   |
+|                               ADMIN SERVER                               |
++==============================================================================+
+|  APPLICATION STATUS | HEALTH | METRICS                                       |
++------------------------------------------------------------------------------+
+${AnsiColor.DEFAULT}
+  SERVICE : ${spring.application.name}
+  PURPOSE : Application health and instance monitoring
+  PORT    : ${server.port}
+  JAVA    : ${java.version}
+  HEALTH  : /actuator/health
+
+${AnsiColor.BLUE}+==============================================================================+${AnsiColor.DEFAULT}

@@ -1,0 +1,15 @@
+${AnsiColor.GREEN}
++==============================================================================+
+|                              FLASHCAMPAIGN                                   |
+|                               PROMOTION CATALOG                          |
++==============================================================================+
+|  CAMPAIGNS | OFFERS | DISCOUNT RULES                                         |
++------------------------------------------------------------------------------+
+${AnsiColor.DEFAULT}
+  SERVICE : ${spring.application.name}
+  PURPOSE : Campaign and offer management
+  PORT    : ${server.port}
+  JAVA    : ${java.version}
+  HEALTH  : /actuator/health
+
+${AnsiColor.GREEN}+==============================================================================+${AnsiColor.DEFAULT}

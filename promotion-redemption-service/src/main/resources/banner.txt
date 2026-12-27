@@ -1,0 +1,15 @@
+${AnsiColor.YELLOW}
++==============================================================================+
+|                              FLASHCAMPAIGN                                   |
+|                               PROMOTION REDEMPTION                       |
++==============================================================================+
+|  QUOTE -> RESERVE -> CONFIRM / RELEASE                                       |
++------------------------------------------------------------------------------+
+${AnsiColor.DEFAULT}
+  SERVICE : ${spring.application.name}
+  PURPOSE : Offer validation and redemption lifecycle
+  PORT    : ${server.port}
+  JAVA    : ${java.version}
+  HEALTH  : /actuator/health
+
+${AnsiColor.YELLOW}+==============================================================================+${AnsiColor.DEFAULT}
